@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Payable: gasten bestellen en betalen via een QR-code op tafel. Voor bars, cafés en restaurants.">
+<title>Payable</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap">
+<style>
+/* Layout: Dalfon night-blue, single dark brand look. Hero = pitch + guest phone + bar screen side by side; then flow, benefits, features, FAQ, demo. */
+:root{
+  --ink:#131826; --panel:#1a2133; --raised:#222b40; --line:#2c3650; --line-strong:#3a4664;
+  --text:#e9ecf4; --muted:#8e97ae; --accent:#a9b4ff; --accent-hover:#bcc5ff; --accent-ink:#141a33;
+  --ok:#5ed3a0; --warn:#e9b866; --ph:#2b2a1c; --ph-ink:#e9b866;
+  --font:"Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+img{max-width:100%}
+html{background:var(--ink)}
+body{margin:0;background:var(--ink);color:var(--text);font-family:var(--font);font-size:17px;line-height:1.6}
+.wrap{max-width:1140px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{line-height:1.05;text-wrap:balance;margin:0;font-stretch:85%}
+h1{font-size:clamp(2.6rem,6.4vw,4.8rem);font-weight:700;letter-spacing:-.03em}
+h2{font-size:clamp(1.9rem,4.2vw,3rem);font-weight:700;letter-spacing:-.02em}
+h3{font-size:1.2rem;font-weight:600;font-stretch:100%;line-height:1.25}
+p{margin:0}
+.hl{color:var(--accent)}
+.eyebrow{font-size:.75rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.ph{background:var(--ph);color:var(--ph-ink);border:1px dashed color-mix(in srgb,var(--warn) 50%,transparent);border-radius:6px;padding:0 .4em;font-weight:600;white-space:nowrap}
+section{padding-block:clamp(3.5rem,9vw,6.5rem)}
+.lead{font-size:1.2rem;color:var(--muted);max-width:40ch}
+.btn{display:inline-flex;align-items:center;gap:.5rem;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:600;padding:.9rem 1.5rem;border-radius:12px;text-decoration:none;border:0;cursor:pointer;transition:background .15s,transform .15s}
+.btn:hover{background:var(--accent-hover);transform:translateY(-1px)}
+.btn.ghost{background:transparent;color:var(--text);box-shadow:inset 0 0 0 1px var(--line-strong)}
+.btn.ghost:hover{box-shadow:inset 0 0 0 1px var(--accent)}
+a:focus-visible,.btn:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
+
+/* header */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--ink)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:color-mix(in srgb,var(--ink) 85%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding-block:.85rem}
+.brand{display:flex;align-items:center;gap:.6rem;font-weight:700;font-size:1.1rem}
+.mark{width:32px;height:32px;border-radius:9px;background:var(--accent);display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:6px}
+.mark i{background:var(--accent-ink);border-radius:1.5px}.mark i:nth-child(5){background:transparent}
+.top nav{display:flex;gap:1.5rem;font-size:.95rem}
+.top nav a{color:var(--muted);text-decoration:none}.top nav a:hover{color:var(--text)}
+.top .btn{padding:.6rem 1.1rem;font-size:.95rem}
+
+/* hero */
+.hero{position:relative;overflow:hidden;padding-block:clamp(3rem,7vw,5.5rem) clamp(3.5rem,8vw,6rem)}
+.hero::before{content:"";position:absolute;inset:-30% -10% auto 35%;height:120%;background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 22%,transparent),transparent);pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:3rem;align-items:center}
+.hero .txt{display:flex;flex-direction:column;gap:1.5rem;min-width:0}
+.ctas{display:flex;flex-wrap:wrap;gap:.75rem}
+.trust{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;color:var(--muted);font-size:.9rem}
+.trust span::before{content:"✓";color:var(--ok);font-weight:700;margin-right:.4rem}
+
+.stage{position:relative;min-height:440px;min-width:0}
+.phone{position:absolute;left:0;top:0;width:min(250px,62%);background:#0b0e17;border:1px solid var(--line-strong);border-radius:36px;padding:10px;box-shadow:0 40px 80px -30px rgba(0,0,0,.7);z-index:2}
+.screen{background:var(--panel);border-radius:27px;padding:1rem .9rem;display:flex;flex-direction:column;gap:.6rem}
+.sbar{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted)}
+.item{display:flex;justify-content:space-between;align-items:center;padding:.6rem .7rem;background:var(--raised);border-radius:12px;font-size:.85rem;gap:.5rem}
+.item b{font-weight:600}
+.qty{background:var(--accent);color:var(--accent-ink);border-radius:999px;font-size:.7rem;font-weight:700;padding:.05rem .5rem}
+.paybtn{background:var(--accent);color:var(--accent-ink);text-align:center;border-radius:12px;padding:.7rem;font-weight:700;font-size:.9rem}
+.status{display:flex;align-items:center;gap:.5rem;font-size:.75rem;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.bar{position:absolute;right:0;bottom:0;width:min(330px,78%);background:var(--panel);border:1px solid var(--line-strong);border-radius:18px;padding:1rem;box-shadow:0 40px 80px -30px rgba(0,0,0,.7);display:flex;flex-direction:column;gap:.6rem}
+.bar-h{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;color:var(--muted)}
+.bar-h b{color:var(--text);font-size:.95rem}
+.new{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent);border-radius:999px;padding:.1rem .55rem;font-size:.72rem;font-weight:700}
+.order{display:grid;grid-template-columns:auto 1fr auto;gap:.75rem;align-items:center;padding:.65rem .75rem;background:var(--raised);border-radius:12px;font-size:.82rem}
+.order.fresh{box-shadow:inset 0 0 0 1px var(--accent)}
+.tbl{font-weight:700;font-size:1.05rem;width:2.2rem;text-align:center}
+.order small{display:block;color:var(--muted)}
+.pill{border-radius:999px;padding:.12rem .55rem;font-size:.7rem;font-weight:700;white-space:nowrap}
+.pill.paid{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.pill.cash{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+@media (prefers-reduced-motion:reduce){.dot{animation:none}.btn{transition:none}}
+
+/* flow */
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-top:3rem}
+.fstep{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:1.5rem;display:flex;flex-direction:column;gap:.7rem;position:relative}
+.fnum{width:2.4rem;height:2.4rem;border-radius:10px;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);display:grid;place-items:center;font-weight:700}
+.fstep p{color:var(--muted);font-size:.97rem}
+.sec-head{display:flex;flex-direction:column;gap:.9rem;max-width:640px}
+.sec-head p{color:var(--muted);font-size:1.1rem}
+
+/* benefits */
+.alt{background:var(--panel);border-block:1px solid var(--line)}
+.benefits{display:grid;grid-template-columns:repeat(3,1fr);gap:2.5rem 3rem;margin-top:3rem}
+.benefit{display:flex;flex-direction:column;gap:.5rem;padding-top:1.25rem;border-top:2px solid var(--accent)}
+.benefit p{color:var(--muted)}
+
+/* features */
+.features{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;margin-top:3rem}
+.feat{display:flex;gap:1rem;padding:1.25rem;border-radius:16px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 50%,transparent)}
+.ic{flex:none;width:40px;height:40px;border-radius:11px;background:var(--raised);display:grid;place-items:center;color:var(--accent)}
+.ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.feat div{min-width:0;display:flex;flex-direction:column;gap:.3rem}
+.feat p{color:var(--muted);font-size:.95rem}
+
+/* placeholders */
+.twin{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:3rem}
+.box{background:var(--panel);border:1px dashed var(--line-strong);border-radius:18px;padding:1.75rem;display:flex;flex-direction:column;gap:.75rem}
+.box p{color:var(--muted)}
+
+/* faq */
+.faq{margin-top:2.5rem;max-width:800px}
+details{border-bottom:1px solid var(--line);padding-block:1.1rem}
+summary{cursor:pointer;font-weight:600;font-size:1.08rem;list-style:none;display:flex;justify-content:space-between;gap:1rem}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:1.4rem;line-height:1;color:var(--accent)}
+details[open] summary::after{content:"–"}
+details p{color:var(--muted);margin-top:.6rem;max-width:65ch}
+
+/* contact */
+.cta{position:relative;overflow:hidden;background:var(--panel);border:1px solid var(--line-strong);border-radius:28px;padding:clamp(1.75rem,5vw,3.5rem);display:grid;grid-template-columns:1.1fr .9fr;gap:2.5rem;align-items:center}
+.cta::before{content:"";position:absolute;inset:auto -20% -60% 30%;height:120%;background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 20%,transparent),transparent);pointer-events:none}
+.cta>*{position:relative;min-width:0}
+.cta .lines{display:flex;flex-direction:column;gap:.75rem}
+.cline{display:flex;justify-content:space-between;gap:1rem;padding:.9rem 1.1rem;background:var(--raised);border-radius:12px;flex-wrap:wrap}
+.cform{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+.cform label{display:flex;flex-direction:column;gap:.35rem;font-size:.85rem;font-weight:600;color:var(--muted);min-width:0}
+.cform .wide{grid-column:1/-1}
+.cform input,.cform textarea{font:inherit;font-weight:400;color:var(--text);background:var(--raised);border:1px solid var(--line-strong);border-radius:10px;padding:.7rem .8rem;width:100%;min-width:0}
+.cform input:focus,.cform textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.cform textarea{resize:vertical}
+.cform .opt{font-weight:400}
+.cform .btn{justify-content:center}
+.cform .btn[disabled]{opacity:.6;cursor:default;transform:none}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.fmsg{font-size:.95rem;padding:.75rem 1rem;border-radius:10px;background:var(--raised)}
+.fmsg.ok{color:var(--ok)}.fmsg.err{color:var(--warn)}
+@media (max-width:540px){.cform{grid-template-columns:1fr}}
+
+footer{border-top:1px solid var(--line);padding-block:2rem;color:var(--muted);font-size:.9rem}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.75rem 2rem;align-items:center}
+.dalfon{display:flex;align-items:center;gap:.6rem}
+.dalfon b{color:var(--text);letter-spacing:.14em;font-weight:700}
+
+@media (max-width:900px){
+  .hero .wrap,.cta,.twin,.features{grid-template-columns:1fr}
+  .flow,.benefits{grid-template-columns:1fr 1fr}
+  .top nav{display:none}
+  .stage{min-height:420px;max-width:480px;width:100%;margin:0 auto}
+}
+@media (max-width:540px){
+  .flow,.benefits{grid-template-columns:1fr}
+  .top .btn{display:none}
+  .stage{min-height:470px}
+  .phone{width:68%}.bar{width:84%}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span>Payable</span></div>
+    <nav aria-label="Pagina"><a href="#hoe">Hoe het werkt</a><a href="#voordelen">Voordelen</a><a href="#functies">Functies</a><a href="#vragen">Vragen</a></nav>
+    <a class="btn" href="#contact">Demo aanvragen</a>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <div class="txt">
+      <span class="eyebrow">Payable · QR-bestellen voor horeca</span>
+      <h1>Uw gasten bestellen. <span class="hl">Uw bar schenkt.</span></h1>
+      <p class="lead">Een QR-code op elke tafel. Gasten bestellen en betalen op hun eigen telefoon, en de bestelling verschijnt meteen op het scherm achter de bar, met tafelnummer en al.</p>
+      <div class="ctas"><a class="btn" href="#contact">Plan een gratis demo</a><a class="btn ghost" href="#hoe">Zo werkt het</a></div>
+      <div class="trust"><span>Geen app nodig</span><span>Online of contant</span><span>Betalen via Mollie</span></div>
+    </div>
+    <div class="stage" aria-label="Voorbeeld: de gast bestelt op de telefoon, de bar ziet de bestelling binnenkomen">
+      <div class="phone">
+        <div class="screen">
+          <div class="sbar"><span>Tafel 7</span><span>Menukaart</span></div>
+          <div class="item"><b>Gin-tonic</b><span class="qty">×2</span></div>
+          <div class="item"><b>Glas huiswijn</b><span class="qty">×1</span></div>
+          <div class="item"><b>Bitterballen</b><span class="qty">×1</span></div>
+          <div class="paybtn">Betalen</div>
+          <div class="status"><span class="dot"></span>Ontvangen door de bar</div>
+        </div>
+      </div>
+      <div class="bar">
+        <div class="bar-h"><b>Bestellingen</b><span class="new">1 nieuw</span></div>
+        <div class="order fresh"><span class="tbl">7</span><span>2× Gin-tonic, 1× Huiswijn<small>1× Bitterballen · zojuist</small></span><span class="pill paid">Betaald</span></div>
+        <div class="order"><span class="tbl">3</span><span>4× Pils<small>2 min geleden</small></span><span class="pill cash">Contant</span></div>
+        <div class="order"><span class="tbl">12</span><span>1× Espresso martini<small>5 min geleden</small></span><span class="pill paid">Betaald</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section id="hoe">
+  <div class="wrap">
+    <div class="sec-head"><span class="eyebrow">Zo werkt het</span><h2>Van tafel naar bar in vier stappen</h2></div>
+    <div class="flow">
+      <div class="fstep"><span class="fnum">1</span><h3>Scan</h3><p>De gast scant de QR-code op tafel. De menukaart opent in de browser, zonder app. Het tafelnummer gaat automatisch mee.</p></div>
+      <div class="fstep"><span class="fnum">2</span><h3>Bestel</h3><p>De gast kiest van uw menukaart, met opties zoals ijs of een hele fles. Wat op is, staat er niet tussen.</p></div>
+      <div class="fstep"><span class="fnum">3</span><h3>Betaal</h3><p>Direct online via Mollie, of contant aan de kassa. U kiest wat bij uw zaak past.</p></div>
+      <div class="fstep"><span class="fnum">4</span><h3>De bar krijgt de bestelling</h3><p>Een geluidsmelding, en de bestelling staat live op het scherm. De gast ziet op zijn telefoon wanneer het klaar is.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="voordelen">
+  <div class="wrap">
+    <div class="sec-head"><span class="eyebrow">Wat het u oplevert</span><h2>Minder lopen. Meer bedienen.</h2><p>Uw personeel staat waar het het meeste oplevert: achter de bar en bij de gast, niet met een notitieblok tussen de tafels.</p></div>
+    <div class="benefits">
+      <div class="benefit"><h3>Sneller bestellen</h3><p>Gasten wachten niet tot iemand langskomt. Ze bestellen zodra ze iets willen, ook het tweede en derde rondje.</p></div>
+      <div class="benefit"><h3>Minder loopwerk aan tafel</h3><p>Geen bestellingen opnemen, geen pinautomaat rondbrengen. Die tijd gaat naar bereiden en gastvrijheid.</p></div>
+      <div class="benefit"><h3>Geen rij bij het afrekenen</h3><p>Wie online betaalt, is al klaar. Aan het eind van de avond wacht niemand op de rekening.</p></div>
+      <div class="benefit"><h3>Meer kansen op omzet</h3><p>Bestellen is altijd één scan weg. Nog een drankje erbij kost de gast geen moeite meer.</p></div>
+      <div class="benefit"><h3>Minder fouten</h3><p>De gast kiest zelf, dus de bestelling komt precies zo binnen als bedoeld, aan de juiste tafel.</p></div>
+      <div class="benefit"><h3>Overzicht voor u</h3><p>Alle bestellingen van de avond op één scherm: nieuw, in bereiding, betaald, contant of terugbetaald.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="functies">
+  <div class="wrap">
+    <div class="sec-head"><span class="eyebrow">Wat erin zit</span><h2>Alles wat uw team nodig heeft</h2></div>
+    <div class="features">
+      <div class="feat"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg></span><div><h3>Eigen QR-code per tafel</h3><p>Elke tafel krijgt een unieke code, zodat u altijd weet waar een bestelling heen moet.</p></div></div>
+      <div class="feat"><span class="ic"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg></span><div><h3>Online of contant betalen</h3><p>Online betalingen lopen via Mollie en worden door de server zelf gecontroleerd. Contant registreert uw personeel aan de kassa.</p></div></div>
+      <div class="feat"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><div><h3>Live personeelsscherm</h3><p>Bestellingen accepteren, bereiden, weigeren of annuleren. Met een geluidsmelding bij elke nieuwe bestelling, ook op iPhone en iPad.</p></div></div>
+      <div class="feat"><span class="ic"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></span><div><h3>Live status voor de gast</h3><p>De gast ziet op zijn telefoon wanneer de bestelling ontvangen is en wanneer hij klaar is.</p></div></div>
+      <div class="feat"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><div><h3>Menukaart zelf beheren</h3><p>Prijzen aanpassen, productfoto's toevoegen en producten met één knop op uitverkocht zetten.</p></div></div>
+      <div class="feat"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6M17 11l2 2 4-4"/></svg></span><div><h3>Rollen en rechten</h3><p>Eigenaar, manager en personeel hebben elk een eigen login. Alleen eigenaar en manager mogen terugbetalen of instellingen wijzigen.</p></div></div>
+      <div class="feat"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></span><div><h3>Terugbetalen met één klik</h3><p>Een online betaalde bestelling betaalt u direct vanuit het personeelsscherm terug.</p></div></div>
+      <div class="feat"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><div><h3>Leeftijdscheck</h3><p>Gasten bevestigen dat ze 18 jaar of ouder zijn voordat ze alcohol bestellen.</p></div></div>
+    </div>
+    <div class="twin">
+      <div class="box"><span class="eyebrow">Prijzen</span><h3><span class="ph">[Prijs per maand / per tafel]</span></h3><p><span class="ph">[Wat is inbegrepen, transactiekosten]</span></p></div>
+      <div class="box"><span class="eyebrow">Ervaringen</span><h3><span class="ph">[Naam zaak, plaats]</span></h3><p><span class="ph">[Echte reactie van een klant, met toestemming]</span></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="vragen">
+  <div class="wrap">
+    <div class="sec-head"><span class="eyebrow">Veelgestelde vragen</span><h2>Goed om te weten</h2></div>
+    <div class="faq">
+      <details><summary>Moeten mijn gasten een app downloaden?</summary><p>Nee. De QR-code opent de menukaart in de gewone browser van de telefoon.</p></details>
+      <details><summary>Hoe komt het geld bij mij terecht?</summary><p>Online betalingen lopen via Mollie, een Nederlandse betaalprovider. U koppelt uw eigen Mollie-account en Mollie keert het geld aan u uit. Contante betalingen ontvangt u gewoon aan de kassa.</p></details>
+      <details><summary>Kan ik nog steeds contant laten betalen?</summary><p>Ja. De gast kiest voor contant, uw personeel ziet dat op het scherm en registreert de betaling aan de kassa.</p></details>
+      <details><summary>Wat heb ik nodig om te beginnen?</summary><p>Een telefoon, tablet of computer met internet voor het personeelsscherm, en geprinte QR-codes voor uw tafels. Wij zetten uw menukaart en tafels voor u klaar.</p></details>
+      <details><summary>Wat als een product op is?</summary><p>Zet het op het personeelsscherm op uitverkocht. Gasten kunnen het dan niet meer bestellen.</p></details>
+      <details><summary>Kan ik een bestelling terugbetalen?</summary><p>Ja. Eigenaar en manager betalen een online betaalde bestelling direct vanuit het personeelsscherm terug.</p></details>
+      <details><summary>Wat kost het?</summary><p><span class="ph">[Prijsinformatie invullen]</span></p></details>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="wrap">
+    <div class="cta">
+      <div style="display:flex;flex-direction:column;gap:1rem">
+        <span class="eyebrow">Demo aanvragen</span>
+        <h2>Zie het werken aan uw eigen tafel</h2>
+        <p class="lead">Laat uw gegevens achter. We nemen contact op en laten in een kwartier zien hoe een bestelling van tafel naar bar gaat, met uw eigen telefoon.</p>
+      </div>
+      <form class="cform" id="cform" novalidate>
+        <label for="f-name">Uw naam<input id="f-name" name="name" type="text" autocomplete="name" required maxlength="100"></label>
+        <label for="f-biz">Naam van uw zaak<input id="f-biz" name="business" type="text" autocomplete="organization" required maxlength="120"></label>
+        <label for="f-email">E-mail<input id="f-email" name="email" type="email" autocomplete="email" required maxlength="200"></label>
+        <label for="f-phone">Telefoon <span class="opt">(optioneel)</span><input id="f-phone" name="phone" type="tel" autocomplete="tel" maxlength="40"></label>
+        <label for="f-msg" class="wide">Bericht <span class="opt">(optioneel)</span><textarea id="f-msg" name="message" rows="3" maxlength="2000" placeholder="Bijvoorbeeld: hoeveel tafels u heeft"></textarea></label>
+        <input type="text" name="website" id="f-hp" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
+        <button class="btn wide" type="submit" id="f-send">Verstuur aanvraag</button>
+        <p class="fmsg wide" id="f-msg-out" role="status" hidden></p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<script>
+(function(){
+  var f=document.getElementById('cform'),out=document.getElementById('f-msg-out'),btn=document.getElementById('f-send');
+  function say(t,k){out.textContent=t;out.className='fmsg wide '+k;out.hidden=false;}
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    var d={name:f.name.value.trim(),business:f.business.value.trim(),email:f.email.value.trim(),phone:f.phone.value.trim(),message:f.message.value.trim(),website:f.website.value};
+    if(!d.name||!d.business){say('Vul uw naam en de naam van uw zaak in.','err');return;}
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)){say('Vul een geldig e-mailadres in, zodat we u kunnen bereiken.','err');return;}
+    btn.disabled=true;btn.textContent='Versturen…';
+    fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)})
+      .then(function(r){if(!r.ok)throw new Error();f.reset();say('Bedankt! Uw aanvraag is verstuurd. We nemen snel contact met u op.','ok');})
+      .catch(function(){say('Versturen lukte niet. Probeer het over een paar minuten opnieuw.','err');})
+      .then(function(){btn.disabled=false;btn.textContent='Verstuur aanvraag';});
+  });
+})();
+</script>
+
+<footer>
+  <div class="wrap">
+    <span>Payable</span>
+    <span class="dalfon">Gemaakt door <b>DALFON</b> Digital Technologies</span>
+  </div>
+</footer>
+</body>
+</html>
