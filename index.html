@@ -35,6 +35,7 @@ section{padding-block:clamp(3.5rem,9vw,6.5rem)}
 .btn:hover{background:var(--accent-hover);transform:translateY(-1px)}
 .btn.ghost{background:transparent;color:var(--text);box-shadow:inset 0 0 0 1px var(--line-strong)}
 .btn.ghost:hover{box-shadow:inset 0 0 0 1px var(--accent)}
+html{scroll-padding-top:80px}
 a:focus-visible,.btn:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
 
 /* header */
@@ -142,17 +143,40 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.75re
 .dalfon{display:flex;align-items:center;gap:.6rem}
 .dalfon b{color:var(--text);letter-spacing:.14em;font-weight:700}
 
+/* hamburger + menu */
+.menu-btn{display:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line-strong);background:var(--panel);cursor:pointer;flex-direction:column;justify-content:center;align-items:center;gap:5px;padding:0}
+.menu-btn span{display:block;width:20px;height:2px;border-radius:2px;background:var(--text);transition:transform .2s,opacity .2s}
+.menu-btn[aria-expanded="true"]{border-color:var(--accent)}
+.menu-btn[aria-expanded="true"] span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.menu-btn[aria-expanded="true"] span:nth-child(2){opacity:0}
+.menu-btn[aria-expanded="true"] span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.menu-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.menu{border-top:1px solid var(--line);background:var(--ink);max-height:calc(100vh - 70px);overflow-y:auto}
+.menu .wrap{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;padding-block:.75rem 1.25rem}
+.menu a:not(.btn){display:flex;align-items:center;gap:1rem;padding:1rem .25rem;border-bottom:1px solid var(--line);color:var(--text);text-decoration:none;font-size:1.15rem;font-weight:600}
+.menu a:not(.btn)::after{content:"";margin-left:auto;width:8px;height:8px;border-top:2px solid var(--accent);border-right:2px solid var(--accent);transform:rotate(45deg)}
+.mi{font-size:.75rem;font-weight:700;letter-spacing:.1em;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);border-radius:7px;padding:.2rem .45rem;font-variant-numeric:tabular-nums}
+.menu .btn{margin-top:1.1rem;justify-content:center}
+@media (hover:none){.btn:hover{transform:none}}
+
 @media (max-width:900px){
   .hero .wrap,.cta,.twin,.features{grid-template-columns:1fr}
   .flow,.benefits{grid-template-columns:1fr 1fr}
-  .top nav{display:none}
-  .stage{min-height:420px;max-width:480px;width:100%;margin:0 auto}
+  .top nav,.top-cta{display:none}
+  .menu-btn{display:flex}
+  .top{background:var(--ink);backdrop-filter:none}
+  .hero::before{inset:-10% -20% auto -20%;height:80%}
+  .stage{min-height:0;display:grid;grid-template-columns:1fr 1.2fr;gap:1rem;align-items:end;max-width:620px;width:100%;margin:0 auto}
+  .phone,.bar{position:static;width:100%;box-shadow:0 20px 40px -24px rgba(0,0,0,.6)}
+  .dot{animation:none}
+  .btn{transition:none}
 }
-@media (max-width:540px){
+@media (max-width:600px){
   .flow,.benefits{grid-template-columns:1fr}
-  .top .btn{display:none}
-  .stage{min-height:470px}
-  .phone{width:68%}.bar{width:84%}
+  .stage{grid-template-columns:1fr;max-width:300px}
+  .phone{display:none}
+  .hero{padding-block:2rem 3rem}
+  section{padding-block:3rem}
 }
 </style>
 </head>
@@ -162,7 +186,17 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.75re
   <div class="wrap">
     <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span>Payable</span></div>
     <nav aria-label="Pagina"><a href="#hoe">Hoe het werkt</a><a href="#voordelen">Voordelen</a><a href="#functies">Functies</a><a href="#vragen">Vragen</a></nav>
-    <a class="btn" href="#contact">Demo aanvragen</a>
+    <a class="btn top-cta" href="#contact">Demo aanvragen</a>
+    <button class="menu-btn" id="menuBtn" type="button" aria-label="Menu openen" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
+  </div>
+  <div class="menu" id="menu" hidden>
+    <div class="wrap">
+      <a href="#hoe"><span class="mi">01</span>Hoe het werkt</a>
+      <a href="#voordelen"><span class="mi">02</span>Voordelen</a>
+      <a href="#functies"><span class="mi">03</span>Functies</a>
+      <a href="#vragen"><span class="mi">04</span>Vragen</a>
+      <a class="btn" href="#contact">Demo aanvragen</a>
+    </div>
   </div>
 </header>
 
@@ -275,6 +309,14 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.75re
 </section>
 
 <script>
+(function(){
+  var b=document.getElementById('menuBtn'),m=document.getElementById('menu');
+  function set(o){m.hidden=!o;b.setAttribute('aria-expanded',o?'true':'false');b.setAttribute('aria-label',o?'Menu sluiten':'Menu openen');}
+  b.addEventListener('click',function(){set(m.hidden);});
+  m.addEventListener('click',function(e){if(e.target.closest('a'))set(false);});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){set(false);b.focus();}});
+  window.addEventListener('resize',function(){if(window.innerWidth>900)set(false);});
+})();
 (function(){
   var f=document.getElementById('cform'),out=document.getElementById('f-msg-out'),btn=document.getElementById('f-send');
   function say(t,k){out.textContent=t;out.className='fmsg wide '+k;out.hidden=false;}
