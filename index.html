@@ -144,7 +144,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.75re
 .dalfon b{color:var(--text);letter-spacing:.14em;font-weight:700}
 
 /* hamburger + menu */
-.menu-btn{display:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line-strong);background:var(--panel);cursor:pointer;flex-direction:column;justify-content:center;align-items:center;gap:5px;padding:0}
+.menu-btn{-webkit-appearance:none;appearance:none;color:var(--text);flex:none;display:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line-strong);background:var(--panel);cursor:pointer;flex-direction:column;justify-content:center;align-items:center;gap:5px;padding:0}
 .menu-btn span{display:block;width:20px;height:2px;border-radius:2px;background:var(--text);transition:transform .2s,opacity .2s}
 .menu-btn[aria-expanded="true"]{border-color:var(--accent)}
 .menu-btn[aria-expanded="true"] span:nth-child(1){transform:translateY(7px) rotate(45deg)}
@@ -163,7 +163,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.75re
   .hero .wrap,.cta,.twin,.features{grid-template-columns:1fr}
   .flow,.benefits{grid-template-columns:1fr 1fr}
   .top nav,.top-cta{display:none}
-  .menu-btn{display:flex}
+  .menu-btn{display:flex!important}
   .top{background:var(--ink);backdrop-filter:none}
   .hero::before{inset:-10% -20% auto -20%;height:80%}
   .stage{min-height:0;display:grid;grid-template-columns:1fr 1.2fr;gap:1rem;align-items:end;max-width:620px;width:100%;margin:0 auto}
