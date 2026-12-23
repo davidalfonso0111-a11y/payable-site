@@ -340,6 +340,7 @@ html.no3d .live{position:relative;right:auto;bottom:auto;width:100%}
         <label for="f-biz">Naam van uw zaak<input id="f-biz" name="business" type="text" autocomplete="organization" required maxlength="120"></label>
         <label for="f-email">E-mail<input id="f-email" name="email" type="email" autocomplete="email" required maxlength="200"></label>
         <label for="f-phone">Telefoon <span class="opt">(optioneel)</span><input id="f-phone" name="phone" type="tel" autocomplete="tel" maxlength="40"></label>
+        <label for="f-site" class="wide">Website van uw zaak <span class="opt">(optioneel)</span><input id="f-site" name="site" type="text" inputmode="url" autocomplete="url" maxlength="200" placeholder="bijv. www.uwzaak.nl"></label>
         <label for="f-msg" class="wide">Bericht <span class="opt">(optioneel)</span><textarea id="f-msg" name="message" rows="3" maxlength="2000" placeholder="Bijvoorbeeld: hoeveel tafels u heeft"></textarea></label>
         <input type="text" name="website" id="f-hp" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
         <button class="btn wide" type="submit" id="f-send">Verstuur aanvraag</button>
@@ -365,7 +366,7 @@ html.no3d .live{position:relative;right:auto;bottom:auto;width:100%}
   function say(t,k){out.textContent=t;out.className='fmsg wide '+k;out.hidden=false;}
   f.addEventListener('submit',function(e){
     e.preventDefault();
-    var d={name:f.name.value.trim(),business:f.business.value.trim(),email:f.email.value.trim(),phone:f.phone.value.trim(),message:f.message.value.trim(),website:f.website.value};
+    var d={name:f.name.value.trim(),business:f.business.value.trim(),email:f.email.value.trim(),phone:f.phone.value.trim(),site:f.site.value.trim(),message:f.message.value.trim(),website:f.website.value};
     if(!d.name||!d.business){say('Vul uw naam en de naam van uw zaak in.','err');return;}
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)){say('Vul een geldig e-mailadres in, zodat we u kunnen bereiken.','err');return;}
     btn.disabled=true;btn.textContent='Versturen…';

@@ -9,7 +9,7 @@
 //   CONTACT_FROM    - afzender op je geverifieerde Resend-domein, bijv. "Payable <demo@dalfonwork.shop>"
 //   SITE_URL        - (optioneel) adres van de site, voor de knop in de bevestiging
 
-const LIMITS = { name: 100, business: 120, email: 200, phone: 40, message: 2000 };
+const LIMITS = { name: 100, business: 120, email: 200, phone: 40, site: 200, message: 2000 };
 const recent = new Map(); // eenvoudige rem per IP (per serverinstantie)
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -59,7 +59,7 @@ function button(href, label) {
 }
 
 export function buildEmails(d, siteUrl) {
-  const rows = [["Naam", d.name], ["Zaak", d.business], ["E-mail", d.email], ["Telefoon", d.phone || "-"], ["Bericht", d.message || "-"]];
+  const rows = [["Naam", d.name], ["Zaak", d.business], ["E-mail", d.email], ["Telefoon", d.phone || "-"], ["Website", d.site || "-"], ["Bericht", d.message || "-"]];
 
   const notify = {
     subject: `Nieuwe demo-aanvraag: ${oneLine(d.business)}`,
@@ -118,6 +118,7 @@ export default async function handler(req, res) {
   for (const k of Object.keys(LIMITS)) d[k] = clean(body[k], LIMITS[k]);
   if (!d.name || !d.business) return res.status(400).json({ error: "Naam en zaak zijn verplicht" });
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) return res.status(400).json({ error: "Ongeldig e-mailadres" });
+  if (d.site && !/^(https?:\/\/)?[^\s/]+\.[^\s]+$/i.test(d.site)) d.site = ""; // geen geldig adres: negeren
 
   const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "onbekend";
   const now = Date.now();
