@@ -178,6 +178,54 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.75re
   .hero{padding-block:2rem 3rem}
   section{padding-block:3rem}
 }
+
+/* ---- 3D preview: hero table, order journey, live orders ---- */
+.stage{position:relative;min-height:0;min-width:0;display:block;max-width:none;width:100%;margin:0}
+.hero3d{position:relative;width:100%;height:500px;overflow:hidden;contain:strict;-webkit-mask-image:radial-gradient(ellipse 72% 70% at 50% 50%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 72% 70% at 50% 50%,#000 55%,transparent 100%)}
+.hero3d canvas,.j-canvas canvas{display:block;width:100%!important;height:100%!important}
+.live{position:absolute;right:-8px;bottom:-40px;width:min(330px,80%);background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line-strong);border-radius:18px;padding:1rem;box-shadow:0 30px 60px -30px rgba(0,0,0,.7);display:flex;flex-direction:column;gap:.6rem}
+.live .rows{position:relative;height:calc(3 * 58px + 2 * 8px);overflow:hidden}
+.live .order{position:absolute;left:0;right:0;top:0;height:58px;transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .5s ease,box-shadow .6s ease;will-change:transform,opacity}
+.live .order.fresh{box-shadow:inset 0 0 0 1px var(--accent)}
+.pill.nieuw{background:color-mix(in srgb,var(--accent) 20%,transparent);color:var(--accent)}
+.ldot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ok);margin-right:.35rem;vertical-align:middle}
+.journey{position:relative;height:440vh;padding:0}
+.journey-sticky{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.j-canvas{position:absolute;inset:0}
+.j-canvas::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,var(--ink) 0,transparent 26%,transparent 62%,color-mix(in srgb,var(--ink) 92%,transparent) 100%)}
+.j-head{position:relative;padding-top:calc(env(safe-area-inset-top,0px) + 96px)}
+.j-bottom{position:absolute;left:0;right:0;bottom:max(6vh,24px);display:flex;align-items:flex-end;justify-content:space-between;gap:1.5rem}
+.j-steps{list-style:none;margin:0;padding:0;position:relative;width:min(440px,100%);height:170px}
+.j-step{position:absolute;left:0;right:0;bottom:0;display:flex;gap:1rem;align-items:flex-start;opacity:0;transform:translateY(14px);transition:opacity .45s ease,transform .45s ease;pointer-events:none}
+.j-step.active{opacity:1;transform:none;pointer-events:auto}
+.j-step div{display:flex;flex-direction:column;gap:.4rem;min-width:0}
+.j-step p{color:var(--muted)}
+.j-rail{display:flex;flex-direction:column;gap:.6rem}
+.j-rail i{width:10px;height:10px;border-radius:50%;background:var(--line-strong);transition:background .3s,transform .3s}
+.j-rail i.on{background:var(--accent);transform:scale(1.25)}
+html.no3d .journey{height:auto}
+html.no3d .journey-sticky{position:static;height:auto;overflow:visible;padding-block:4rem}
+html.no3d .j-canvas,html.no3d .j-rail{display:none}
+html.no3d .j-bottom{position:static;margin-top:2rem}
+html.no3d .j-steps{height:auto;width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem}
+html.no3d .j-step{position:static;opacity:1;transform:none;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:1.25rem}
+html.no3d .hero3d{display:none}
+html.no3d .live{position:relative;right:auto;bottom:auto;width:100%}
+@media (max-width:900px){
+  .hero3d{height:380px}
+  .live{position:relative;right:auto;bottom:auto;width:100%;max-width:420px;margin:-60px auto 0}
+  .journey{height:400vh}
+}
+@media (max-width:600px){
+  .hero3d{height:320px;border-radius:18px}
+  .live{margin-top:-40px}
+  .j-head{padding-top:calc(env(safe-area-inset-top,0px) + 84px)}
+  .j-steps{height:190px}
+  .j-step{background:color-mix(in srgb,var(--panel) 90%,transparent);border:1px solid var(--line);border-radius:16px;padding:1rem}
+  .j-bottom{bottom:16px}
+  .j-rail{position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:-36px;flex-direction:row}
+}
+@media (prefers-reduced-motion:reduce){.live .order,.j-step{transition:none}}
 </style>
 </head>
 <body>
@@ -209,35 +257,28 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.75re
       <div class="ctas"><a class="btn" href="#contact">Plan een gratis demo</a><a class="btn ghost" href="#hoe">Zo werkt het</a></div>
       <div class="trust"><span>Geen app nodig</span><span>Online of contant</span><span>Betalen via Mollie</span></div>
     </div>
-    <div class="stage" aria-label="Voorbeeld: de gast bestelt op de telefoon, uw team ziet de bestelling binnenkomen">
-      <div class="phone">
-        <div class="screen">
-          <div class="sbar"><span>Tafel 7</span><span>Menukaart</span></div>
-          <div class="item"><b>Gin-tonic</b><span class="qty">×2</span></div>
-          <div class="item"><b>Glas huiswijn</b><span class="qty">×1</span></div>
-          <div class="item"><b>Bitterballen</b><span class="qty">×1</span></div>
-          <div class="paybtn">Betalen</div>
-          <div class="status"><span class="dot"></span>Ontvangen door de zaak</div>
-        </div>
-      </div>
-      <div class="bar">
-        <div class="bar-h"><b>Bestellingen</b><span class="new">1 nieuw</span></div>
-        <div class="order fresh"><span class="tbl">7</span><span>2× Gin-tonic, 1× Huiswijn<small>1× Bitterballen · zojuist</small></span><span class="pill paid">Betaald</span></div>
-        <div class="order"><span class="tbl">3</span><span>4× Pils<small>2 min geleden</small></span><span class="pill cash">Contant</span></div>
-        <div class="order"><span class="tbl">12</span><span>2× Pasta, 1× Salade<small>5 min geleden</small></span><span class="pill paid">Betaald</span></div>
+    <div class="stage" aria-label="Een gast scant de QR-code op tafel, het menu verschijnt en de bestelling komt live binnen bij uw team">
+      <div class="hero3d" id="hero3d"></div>
+      <div class="live" aria-hidden="true">
+        <div class="bar-h"><b>Live bestellingen</b><span class="new"><i class="ldot"></i>Live</span></div>
+        <div class="rows" id="liveRows"></div>
       </div>
     </div>
   </div>
 </div>
 
-<section id="hoe">
-  <div class="wrap">
-    <div class="sec-head"><span class="eyebrow">Zo werkt het</span><h2>Van tafel tot bediening in vier stappen</h2></div>
-    <div class="flow">
-      <div class="fstep"><span class="fnum">1</span><h3>Scan</h3><p>De gast scant de QR-code op tafel. De menukaart opent in de browser, zonder app. Het tafelnummer gaat automatisch mee.</p></div>
-      <div class="fstep"><span class="fnum">2</span><h3>Bestel</h3><p>De gast kiest van uw menukaart, met opties zoals een andere maat of iets extra. Wat op is, staat er niet tussen.</p></div>
-      <div class="fstep"><span class="fnum">3</span><h3>Betaal</h3><p>Direct online via Mollie, of contant aan de kassa. U kiest wat bij uw zaak past.</p></div>
-      <div class="fstep"><span class="fnum">4</span><h3>Uw team krijgt de bestelling</h3><p>Een geluidsmelding, en de bestelling staat live op het scherm. De gast ziet op zijn telefoon wanneer het klaar is.</p></div>
+<section id="hoe" class="journey">
+  <div class="journey-sticky">
+    <div class="j-canvas" id="journey3d"></div>
+    <div class="wrap j-head"><div class="sec-head"><span class="eyebrow">Zo werkt het</span><h2>Van tafel tot bediening in vier stappen</h2></div></div>
+    <div class="wrap j-bottom">
+      <ol class="j-steps" id="jSteps">
+        <li class="j-step active"><span class="fnum">1</span><div><h3>Scan</h3><p>De gast scant de QR-code op tafel. De menukaart opent in de browser, zonder app. Het tafelnummer gaat automatisch mee.</p></div></li>
+        <li class="j-step"><span class="fnum">2</span><div><h3>Bestel</h3><p>De gast kiest van uw menukaart, met opties zoals een andere maat of iets extra. Wat op is, staat er niet tussen.</p></div></li>
+        <li class="j-step"><span class="fnum">3</span><div><h3>Betaal</h3><p>Direct online via Mollie, of contant aan de kassa. U kiest wat bij uw zaak past.</p></div></li>
+        <li class="j-step"><span class="fnum">4</span><div><h3>Uw team krijgt de bestelling</h3><p>Een geluidsmelding, en de bestelling staat live op het scherm. De gast ziet op zijn telefoon wanneer het klaar is.</p></div></li>
+      </ol>
+      <div class="j-rail" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
     </div>
   </div>
 </section>
@@ -308,6 +349,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.75re
   </div>
 </section>
 
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="js/payable3d.js"></script>
 <script>
 (function(){
   var b=document.getElementById('menuBtn'),m=document.getElementById('menu');
