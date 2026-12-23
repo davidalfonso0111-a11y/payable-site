@@ -14,9 +14,10 @@ Landingspagina voor Payable (bestellen en betalen via QR voor horeca), met een c
    |---|---|
    | `RESEND_API_KEY` | je Resend API-sleutel (`re_…`) |
    | `CONTACT_TO` | het adres waar aanvragen binnenkomen |
-   | `CONTACT_FROM` | afzender op je geverifieerde Resend-domein, bijv. `Payable <aanvraag@jouwdomein.nl>` |
+   | `CONTACT_FROM` | afzender op je geverifieerde Resend-domein, bijv. `Payable <demo@dalfonwork.shop>` |
+   | `SITE_URL` | (optioneel) adres van de site, bijv. `https://payable.dalfonwork.shop` |
 
 3. **Deployments → … → Redeploy**, zodat de variabelen actief worden.
-4. Test: vul het formulier op de site in. De mail komt binnen met de gast als "antwoorden aan".
+4. Test: vul het formulier op de site in. Jij krijgt een melding (antwoorden gaat naar de aanvrager) en de aanvrager krijgt een bevestiging in de Payable-huisstijl.
 
 `CONTACT_FROM` werkt pas als je domein in Resend op **Verified** staat.
