@@ -87,6 +87,49 @@
   }
   var std = function (color, o) { return new T.MeshStandardMaterial(Object.assign({ color: color, roughness: 0.6, metalness: 0 }, o || {})); };
   var basic = function (o) { return new T.MeshBasicMaterial(o); };
+  var phys = function (color, o) { return new T.MeshPhysicalMaterial(Object.assign({ color: color, roughness: 0.4, metalness: 0 }, o || {})); };
+  var glassMat = function () { return phys(0xeef3ff, { roughness: 0.02, transparent: true, opacity: 0.16, clearcoat: 1, clearcoatRoughness: 0.03, ior: 1.5, specularIntensity: 1, envMapIntensity: 2.2, side: T.DoubleSide, depthWrite: false }); };
+  var porcelain = function () { return phys(0xf6f4ee, { roughness: 0.25, clearcoat: 0.8, clearcoatRoughness: 0.15, envMapIntensity: 1.1 }); };
+  var steel = function (o) { return std(0xc9ced8, Object.assign({ metalness: 0.95, roughness: 0.22, envMapIntensity: 1.3 }, o || {})); };
+
+  /* studio-omgeving voor echte reflecties (eenmalig, per renderer) */
+  function envMap(renderer) {
+    var es = new T.Scene();
+    var room = new T.Mesh(new T.BoxGeometry(20, 10, 20), new T.MeshStandardMaterial({ color: 0x4a5270, side: T.BackSide, emissive: 0x1c2236 })); room.position.y = 4; es.add(room);
+    function panel(w, h, x, y, z, ry, rx, col, k) { var m = new T.Mesh(new T.PlaneGeometry(w, h), basic({ color: new T.Color(col).multiplyScalar(k), side: T.DoubleSide })); m.position.set(x, y, z); m.rotation.set(rx || 0, ry || 0, 0); es.add(m); }
+    panel(10, 5, 0, 8.9, 0, 0, Math.PI / 2, 0xfff1dd, 4);      // warm plafondlicht
+    panel(6, 6, -9.9, 4, -2, Math.PI / 2, 0, 0xffd9a8, 3);    // raam links, warm
+    panel(6, 5, 9.9, 3.5, 3, -Math.PI / 2, 0, 0xb8c2ff, 2.2);   // koel accent rechts
+    panel(12, 2, 0, 2.5, -9.9, 0, 0, 0xffffff, 2);
+    panel(12, 2, 0, 2.5, 9.9, Math.PI, 0, 0xfff4e6, 1.6);           // lichtstrook achter
+    var pm = new T.PMREMGenerator(renderer), tex = pm.fromScene(es, 0.035).texture; pm.dispose();
+    return tex;
+  }
+  function woodTex() {
+    return canvasTex(1024, 1024, function (g, w, h) {
+      g.fillStyle = "#6e4a31"; g.fillRect(0, 0, w, h);
+      for (var y = 0; y < h; y += 2) {
+        var v = Math.sin(y * 0.045 + Math.sin(y * 0.011) * 3) * 0.5 + Math.sin(y * 0.19) * 0.18 + Math.sin(y * 0.6) * 0.06;
+        var l = Math.round(16 * v);
+        g.fillStyle = "rgba(" + (v > 0 ? "255,214,170," + (0.06 + 0.05 * v) : "40,20,8," + (0.12 - 0.08 * v)) + ")";
+        g.fillRect(0, y, w, 2 + (l > 8 ? 1 : 0));
+      }
+      for (var k = 0; k < 9; k++) { var cx = (k * 397) % w, cy = (k * 613) % h; var gr = g.createRadialGradient(cx, cy, 2, cx, cy, 26); gr.addColorStop(0, "rgba(30,14,5,.45)"); gr.addColorStop(1, "rgba(30,14,5,0)"); g.fillStyle = gr; g.beginPath(); g.ellipse(cx, cy, 34, 12, 0, 0, 7); g.fill(); }
+      for (var n = 0; n < 2600; n++) { g.fillStyle = "rgba(20,10,4," + (Math.random() * 0.08) + ")"; g.fillRect(Math.random() * w, Math.random() * h, Math.random() * 60 + 10, 1); }
+    });
+  }
+  function brushedTex() {
+    return canvasTex(512, 512, function (g, w, h) {
+      g.fillStyle = "#808080"; g.fillRect(0, 0, w, h);
+      for (var n = 0; n < 5000; n++) { var c = 110 + Math.random() * 60 | 0; g.fillStyle = "rgba(" + c + "," + c + "," + c + ",.35)"; g.fillRect(Math.random() * w, Math.random() * h, Math.random() * 160 + 40, 1); }
+    });
+  }
+  function linenTex() {
+    return canvasTex(256, 256, function (g, w, h) {
+      g.fillStyle = "#d9d3c7"; g.fillRect(0, 0, w, h);
+      for (var i = 0; i < w; i += 2) { g.fillStyle = "rgba(0,0,0," + (0.03 + Math.random() * 0.04) + ")"; g.fillRect(i, 0, 1, h); g.fillRect(0, i, w, 1); }
+    });
+  }
 
   /* ---------------- textures (one time) ---------------- */
   function qrTex() {
@@ -171,6 +214,9 @@
       }
     });
   }
+  function glowTex() {
+    return canvasTex(64, 64, function (g, w) { var gr = g.createRadialGradient(w / 2, w / 2, 1, w / 2, w / 2, w / 2); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.3, "rgba(255,255,255,.35)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(0, 0, w, w); });
+  }
   function shadowTex() {
     return canvasTex(128, 128, function (g, w) {
       var gr = g.createRadialGradient(w / 2, w / 2, 4, w / 2, w / 2, w / 2);
@@ -179,23 +225,24 @@
   }
 
   /* ---------------- shared models ---------------- */
-  var SHADOW = null;
+  var SHADOW = null, SHADOW_GLOW = null, WOOD = null, BRUSHED = null, LINEN = null;
   function blob(r, opacity) {
     var m = new T.Mesh(new T.PlaneGeometry(r * 2, r * 2), basic({ map: SHADOW, transparent: true, depthWrite: false, opacity: opacity || 1 }));
     m.rotation.x = -Math.PI / 2; return m;
   }
   function lights(scene) {
-    scene.add(new T.HemisphereLight(0xdfe4ff, 0x1a1420, 1.25));
-    var key = new T.DirectionalLight(0xffe2bf, 2.4); key.position.set(3, 6, 4); scene.add(key);
-    var rim = new T.DirectionalLight(C.accent, 1.6); rim.position.set(-5, 3, -4); scene.add(rim);
+    scene.add(new T.HemisphereLight(0xdfe4ff, 0x1a1420, 0.45));
+    var key = new T.DirectionalLight(0xffe2bf, 2.6); key.position.set(3, 6, 4); scene.add(key);
+    var rim = new T.DirectionalLight(C.accent, 1.8); rim.position.set(-5, 3, -4); scene.add(rim);
   }
   function table() {
     var g = new T.Group();
-    var top = new T.Mesh(new T.CylinderGeometry(1.6, 1.6, 0.08, 48), std(0x6b4a34, { roughness: 0.55 }));
+    var wood = phys(0xffffff, { map: WOOD, roughness: 0.42, clearcoat: 0.55, clearcoatRoughness: 0.28, envMapIntensity: 0.9 });
+    var top = new T.Mesh(new T.CylinderGeometry(1.6, 1.6, 0.08, 64), wood);
     top.position.y = 0.76; g.add(top);
-    var edge = new T.Mesh(new T.TorusGeometry(1.6, 0.04, 8, 48), std(0x4d3423, { roughness: 0.5 })); edge.rotation.x = Math.PI / 2; edge.position.y = 0.76; g.add(edge);
-    var leg = new T.Mesh(new T.CylinderGeometry(0.08, 0.1, 0.72, 12), std(0x22262f, { metalness: 0.7, roughness: 0.35 })); leg.position.y = 0.36; g.add(leg);
-    var base = new T.Mesh(new T.CylinderGeometry(0.55, 0.6, 0.04, 32), std(0x22262f, { metalness: 0.7, roughness: 0.35 })); base.position.y = 0.02; g.add(base);
+    var edge = new T.Mesh(new T.TorusGeometry(1.6, 0.04, 10, 64), phys(0x5a3a26, { roughness: 0.4, clearcoat: 0.5 })); edge.rotation.x = Math.PI / 2; edge.position.y = 0.76; g.add(edge);
+    var leg = new T.Mesh(new T.CylinderGeometry(0.08, 0.1, 0.72, 12), std(0x1c2029, { metalness: 0.9, roughness: 0.28 })); leg.position.y = 0.36; g.add(leg);
+    var base = new T.Mesh(new T.CylinderGeometry(0.55, 0.6, 0.04, 32), std(0x1c2029, { metalness: 0.9, roughness: 0.28 })); base.position.y = 0.02; g.add(base);
     var sh = blob(1.9, 0.9); sh.position.y = 0.005; g.add(sh);
     return g;
   }
@@ -211,45 +258,70 @@
   function wineGlass(liquid) {
     var g = new T.Group(), pts = [];
     [[0.0, 0], [0.11, 0.005], [0.11, 0.012], [0.012, 0.02], [0.01, 0.17], [0.05, 0.2], [0.085, 0.26], [0.09, 0.33], [0.08, 0.38]].forEach(function (p) { pts.push(new T.Vector2(p[0], p[1])); });
-    var glass = new T.Mesh(new T.LatheGeometry(pts, 20), std(0xdfe6ff, { transparent: true, opacity: 0.28, roughness: 0.05, metalness: 0.1, side: T.DoubleSide, depthWrite: false }));
+    var glass = new T.Mesh(new T.LatheGeometry(pts, 32), glassMat());
     g.add(glass);
     if (liquid) {
       var lp = []; [[0, 0.205], [0.05, 0.208], [0.078, 0.25], [0.082, 0.275], [0, 0.275]].forEach(function (p) { lp.push(new T.Vector2(p[0], p[1])); });
-      g.add(new T.Mesh(new T.LatheGeometry(lp, 20), std(liquid, { roughness: 0.2, transparent: true, opacity: 0.9 })));
+      g.add(new T.Mesh(new T.LatheGeometry(lp, 32), phys(liquid, { roughness: 0.05, transparent: true, opacity: 0.88, clearcoat: 1, envMapIntensity: 1.5 })));
     }
     return g;
   }
   function tumbler(liquid) {
     var g = new T.Group();
-    var shell = new T.Mesh(new T.CylinderGeometry(0.085, 0.075, 0.2, 20, 1, true), std(0xdfe6ff, { transparent: true, opacity: 0.25, roughness: 0.05, side: T.DoubleSide, depthWrite: false }));
+    var shell = new T.Mesh(new T.CylinderGeometry(0.085, 0.075, 0.2, 32, 1, true), glassMat());
+    var bottom = new T.Mesh(new T.CylinderGeometry(0.075, 0.075, 0.018, 32), glassMat()); bottom.position.y = 0.009; g.add(bottom);
     shell.position.y = 0.1; g.add(shell);
-    var liq = new T.Mesh(new T.CylinderGeometry(0.078, 0.072, 0.15, 20), std(liquid, { transparent: true, opacity: 0.85, roughness: 0.15 })); liq.position.y = 0.08; g.add(liq);
-    for (var i = 0; i < 3; i++) { var ice = new T.Mesh(new T.BoxGeometry(0.045, 0.045, 0.045), std(0xffffff, { transparent: true, opacity: 0.55, roughness: 0.1 })); ice.position.set(Math.cos(i * 2.1) * 0.03, 0.14 + i * 0.012, Math.sin(i * 2.1) * 0.03); ice.rotation.set(i, i * 2, 0); g.add(ice); }
+    var liq = new T.Mesh(new T.CylinderGeometry(0.078, 0.072, 0.15, 20), phys(liquid, { transparent: true, opacity: 0.7, roughness: 0.05, clearcoat: 1, envMapIntensity: 1.4 })); liq.position.y = 0.08; g.add(liq);
+    for (var i = 0; i < 3; i++) { var ice = new T.Mesh(new T.BoxGeometry(0.045, 0.045, 0.045), phys(0xffffff, { transparent: true, opacity: 0.5, roughness: 0.08, clearcoat: 1, envMapIntensity: 2 })); ice.position.set(Math.cos(i * 2.1) * 0.03, 0.14 + i * 0.012, Math.sin(i * 2.1) * 0.03); ice.rotation.set(i, i * 2, 0); g.add(ice); }
     var lime = new T.Mesh(new T.CylinderGeometry(0.035, 0.035, 0.008, 14, 1, false, 0, Math.PI), std(0x8bc34a)); lime.position.set(0.06, 0.2, 0); lime.rotation.z = 1.2; g.add(lime);
     return g;
   }
   function plate(kind) {
     var g = new T.Group();
-    var p = new T.Mesh(new T.CylinderGeometry(0.3, 0.24, 0.03, 32), std(0xf2f0ea, { roughness: 0.35 })); p.position.y = 0.015; g.add(p);
+    var p = new T.Mesh(new T.CylinderGeometry(0.3, 0.24, 0.03, 48), porcelain()); p.position.y = 0.015; g.add(p);
+    var rim2 = new T.Mesh(new T.TorusGeometry(0.29, 0.008, 6, 48), porcelain()); rim2.rotation.x = Math.PI / 2; rim2.position.y = 0.03; g.add(rim2);
+    var nap = new T.Mesh(new T.BoxGeometry(0.16, 0.008, 0.34), std(0xffffff, { map: LINEN, roughness: 0.95 })); nap.position.set(0.42, 0.004, 0); g.add(nap);
+    var knife = new T.Mesh(new T.BoxGeometry(0.022, 0.006, 0.3), steel()); knife.position.set(0.45, 0.012, 0); g.add(knife);
+    var fork = new T.Group();
+    var fh = new T.Mesh(new T.BoxGeometry(0.018, 0.006, 0.2), steel()); fh.position.z = 0.04; fork.add(fh);
+    for (var ti = 0; ti < 4; ti++) { var tine = new T.Mesh(new T.BoxGeometry(0.005, 0.005, 0.07), steel()); tine.position.set(-0.012 + ti * 0.008, 0, -0.095); fork.add(tine); }
+    fork.position.set(0.39, 0.012, 0); g.add(fork);
+    var sh = blob(0.36, 0.55); sh.position.y = 0.001; g.add(sh);
     if (kind === "pasta") {
-      var mat = std(0xe8b04b, { roughness: 0.5 });
+      var mat = phys(0xe8b04b, { roughness: 0.45, clearcoat: 0.3 });
       for (var i = 0; i < 7; i++) { var t = new T.Mesh(new T.TorusGeometry(0.07 - i * 0.004, 0.012, 6, 18), mat); t.rotation.set(Math.PI / 2 + (i % 3) * 0.3, i * 0.7, 0); t.position.set(Math.cos(i) * 0.03, 0.045 + i * 0.008, Math.sin(i) * 0.03); g.add(t); }
-      for (var j = 0; j < 5; j++) { var b = new T.Mesh(new T.SphereGeometry(0.014, 8, 6), std(0xb34a2e)); b.position.set(Math.cos(j * 1.3) * 0.08, 0.06, Math.sin(j * 1.3) * 0.08); g.add(b); }
+      for (var j = 0; j < 5; j++) { var b = new T.Mesh(new T.SphereGeometry(0.014, 8, 6), phys(0xb8452a, { roughness: 0.35, clearcoat: 0.4 })); b.position.set(Math.cos(j * 1.3) * 0.08, 0.06, Math.sin(j * 1.3) * 0.08); g.add(b); }
     } else {
       var greens = [0x6aa84f, 0x8bc34a, 0x4e8a3a];
       for (var k = 0; k < 11; k++) { var l = new T.Mesh(new T.IcosahedronGeometry(0.045, 0), std(greens[k % 3], { roughness: 0.7, flatShading: true })); l.position.set(Math.cos(k * 1.7) * 0.11 * (k % 2 ? 0.5 : 1), 0.05 + (k % 3) * 0.015, Math.sin(k * 1.7) * 0.11 * (k % 2 ? 0.5 : 1)); l.scale.y = 0.6; g.add(l); }
-      for (var q = 0; q < 4; q++) { var tm = new T.Mesh(new T.SphereGeometry(0.025, 10, 8), std(0xd9452f, { roughness: 0.3 })); tm.position.set(Math.cos(q * 1.6) * 0.07, 0.09, Math.sin(q * 1.6) * 0.07); g.add(tm); }
+      for (var q = 0; q < 4; q++) { var tm = new T.Mesh(new T.SphereGeometry(0.025, 10, 8), phys(0xd9452f, { roughness: 0.15, clearcoat: 1 })); tm.position.set(Math.cos(q * 1.6) * 0.07, 0.09, Math.sin(q * 1.6) * 0.07); g.add(tm); }
     }
     return g;
   }
+  function candle(scene) {
+    var g = new T.Group();
+    var holder = new T.Mesh(new T.CylinderGeometry(0.075, 0.08, 0.09, 32, 1, true), glassMat()); holder.position.y = 0.045; g.add(holder);
+    var wax = new T.Mesh(new T.CylinderGeometry(0.055, 0.055, 0.06, 24), phys(0xf3ead6, { roughness: 0.55, sheen: 0.5, emissive: 0x4a2a08, emissiveIntensity: 0.6 })); wax.position.y = 0.03; g.add(wax);
+    var flame = new T.Mesh(new T.SphereGeometry(0.014, 12, 10), basic({ color: 0xffc56b, toneMapped: false })); flame.scale.set(1, 2.1, 1); flame.position.y = 0.085; g.add(flame);
+    var halo = new T.Mesh(new T.PlaneGeometry(0.15, 0.15), basic({ map: SHADOW_GLOW, color: 0xffb04a, transparent: true, opacity: 0.35, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false })); halo.position.y = 0.085; g.add(halo);
+    var light = new T.PointLight(0xffa64d, 1.6, 2.6, 2); light.position.y = 0.12; g.add(light);
+    g.userData = { flame: flame, light: light, halo: halo };
+    return g;
+  }
+  function flicker(c, t) {
+    var f = 0.85 + Math.sin(t * 9.1) * 0.06 + Math.sin(t * 23.7) * 0.04 + Math.sin(t * 4.3) * 0.05;
+    c.userData.light.intensity = 1.6 * f; c.userData.flame.scale.set(1, 2.1 * f, 1); c.userData.halo.material.opacity = 0.32 * f;
+  }
   function phone(screens) {
     var g = new T.Group(), W = 0.7, H = 1.42;
-    var body = new T.Mesh(new T.ExtrudeGeometry(shapeRR(W, H, 0.12), { depth: 0.06, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 2, curveSegments: 6 }), std(0x0b0e17, { metalness: 0.6, roughness: 0.3 }));
+    var body = new T.Mesh(new T.ExtrudeGeometry(shapeRR(W, H, 0.12), { depth: 0.06, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 2, curveSegments: 6 }), std(0x1b1f2a, { metalness: 0.95, roughness: 0.2, envMapIntensity: 1.6 }));
     body.position.z = -0.03; g.add(body);
     var scr = new T.Mesh(planeRR(W - 0.06, H - 0.06, 0.09), basic({ map: screens.camera, toneMapped: false })); scr.position.z = 0.052; g.add(scr);
     var cam = new T.Mesh(new T.CylinderGeometry(0.05, 0.05, 0.02, 16), std(0x05070c, { metalness: 0.8, roughness: 0.2 })); cam.rotation.x = Math.PI / 2; cam.position.set(-0.2, 0.55, -0.06); g.add(cam);
     var scan = new T.Mesh(new T.PlaneGeometry(W - 0.14, 0.012), basic({ color: C.accent, transparent: true, opacity: 0, toneMapped: false, blending: T.AdditiveBlending }));
     scan.position.z = 0.055; g.add(scan);
+    var gloss = new T.Mesh(planeRR(W - 0.06, H - 0.06, 0.09), phys(0x000000, { transparent: true, opacity: 0.12, roughness: 0.02, clearcoat: 1, envMapIntensity: 2.5, depthWrite: false }));
+    gloss.position.z = 0.054; g.add(gloss);
     g.userData = { screen: scr, scan: scan, screens: screens };
     return g;
   }
@@ -259,9 +331,10 @@
   var DPR = Math.min(window.devicePixelRatio || 1, small ? 1.35 : 1.75);
   function makeView(holder, fov) {
     var r = new T.WebGLRenderer({ antialias: DPR < 1.6, alpha: true, powerPreference: "high-performance" });
-    r.setPixelRatio(DPR); r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
+    r.setPixelRatio(DPR); r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.0;
     holder.appendChild(r.domElement);
     var cam = new T.PerspectiveCamera(fov, 1, 0.1, 80), scene = new T.Scene();
+    scene.environment = envMap(r);
     var v = { holder: holder, r: r, cam: cam, scene: scene, w: 0, h: 0, visible: true, dirty: true };
     function size() {
       var w = holder.clientWidth, h = holder.clientHeight;
@@ -276,7 +349,7 @@
   }
 
   function init() {
-    SHADOW = shadowTex();
+    SHADOW = shadowTex(); SHADOW_GLOW = glowTex(); WOOD = woodTex(); WOOD.wrapS = WOOD.wrapT = T.RepeatWrapping; BRUSHED = brushedTex(); LINEN = linenTex();
     var QR = qrTex(), SCREENS = { camera: screenTex("camera"), menu: screenTex("menu"), paid: screenTex("paid") };
 
     /* ===== HERO: de tafel die tot leven komt ===== */
@@ -292,6 +365,8 @@
       var gl2 = wineGlass(0x7a1f2b); gl2.position.set(0.8, 0.8, -0.5); s.add(gl2);
       var p1 = plate("pasta"); p1.position.set(-0.55, 0.8, 0.55); s.add(p1);
       var p2 = plate("salad"); p2.position.set(0.75, 0.8, 0.45); p2.rotation.y = 1; s.add(p2);
+      p1.rotation.y = -0.4;
+      var cd = candle(s); cd.position.set(-0.35, 0.8, -0.55); s.add(cd); H.candle = cd;
       var ph = phone(SCREENS); ph.scale.setScalar(0.48); s.add(ph); H.phone = ph;
       var phShadow = blob(0.35, 0.6); s.add(phShadow); H.phShadow = phShadow;
       H.cards = ["Gin-tonic|2 stuks", "Pasta carbonara|1 stuk", "Tiramisu|1 stuk"].map(function (t, i) {
@@ -327,6 +402,7 @@
         m.position.set(ph.position.x + 0.32 + i * 0.03, ph.position.y + 0.08 + u * (0.22 + i * 0.2), ph.position.z + 0.18 + u * 0.12);
         m.lookAt(hero.cam.position); m.visible = m.material.opacity > 0.01;
       });
+      flicker(H.candle, t); H.candle.userData.halo.lookAt(hero.cam.position);
       var pos = H.sparks.geometry.attributes.position;
       for (var i = 0; i < pos.count; i++) { var y = pos.getY(i) + 0.0025; pos.setY(i, y > 2.8 ? 0.9 : y); }
       pos.needsUpdate = true;
@@ -334,6 +410,8 @@
       hero.cam.position.set(H.camBase.x * Math.cos(sway) - H.camBase.z * Math.sin(sway) * 0.4 + pointer.x * 0.25, H.camBase.y + pointer.y * 0.12, H.camBase.z + H.camBase.x * Math.sin(sway) * 0.4);
       if (hero.cam.aspect < 1) hero.cam.position.multiplyScalar(1.28);
       hero.cam.lookAt(H.look);
+      var hw = innerWidth > 900;
+      if (hw !== H.wide || hero.w !== H.vw) { H.wide = hw; H.vw = hero.w; if (hw) hero.cam.setViewOffset(hero.w, hero.h, 0, hero.h * 0.13, hero.w, hero.h); else hero.cam.clearViewOffset(); }
     }
 
     /* ===== JOURNEY: de reis van een bestelling ===== */
@@ -349,6 +427,7 @@
       var jp1 = phone(SCREENS); jp1.scale.setScalar(0.42); jp1.position.set(X[0] + 0.02, 1.08, 0.36); js.add(jp1); J.scanPhone = jp1;
       var jg = tumbler(0xf3e7c4); jg.position.set(X[0] - 0.7, 0.8, -0.3); js.add(jg);
       var jpl = plate("salad"); jpl.position.set(X[0] + 0.7, 0.8, 0.4); js.add(jpl);
+      var jc = candle(js); jc.position.set(X[0] - 0.3, 0.8, -0.6); js.add(jc); J.candle = jc;
       // 2 bestel: grote telefoon met menu
       var jp2 = phone(SCREENS); jp2.scale.setScalar(1); jp2.position.set(X[1], 1.35, 0); setScreen(jp2, "menu"); js.add(jp2); J.menuPhone = jp2;
       var sh2 = blob(0.9, 0.7); sh2.position.set(X[1], 0.01, 0.1); js.add(sh2);
@@ -362,17 +441,17 @@
       var ring = new T.Mesh(new T.TorusGeometry(1.05, 0.018, 8, 80), basic({ color: C.ok, transparent: true, opacity: 0.8, toneMapped: false })); ring.position.set(X[2], 1.35, 0); js.add(ring); J.ring = ring;
       var ring2 = new T.Mesh(new T.TorusGeometry(1.25, 0.008, 6, 80), basic({ color: C.accent, transparent: true, opacity: 0.5, toneMapped: false })); ring2.position.set(X[2], 1.35, 0); js.add(ring2); J.ring2 = ring2;
       J.coins = [];
-      for (var ci = 0; ci < 5; ci++) { var coin = new T.Mesh(new T.CylinderGeometry(0.13, 0.13, 0.025, 28), std(0xf2c45a, { metalness: 0.35, roughness: 0.3, emissive: 0x3a2a08 })); coin.rotation.x = Math.PI / 2; js.add(coin); J.coins.push(coin); }
+      for (var ci = 0; ci < 5; ci++) { var coin = new T.Mesh(new T.CylinderGeometry(0.13, 0.13, 0.025, 28), std(0xf0c25a, { metalness: 1, roughness: 0.18, envMapIntensity: 1.6 })); coin.rotation.x = Math.PI / 2; js.add(coin); J.coins.push(coin); }
       // 4 team: toonbank met scherm
-      var counter = new T.Mesh(new T.BoxGeometry(3.4, 0.95, 0.9), std(0x2b3142, { metalness: 0.5, roughness: 0.35 })); counter.position.set(X[3], 0.475, 0); js.add(counter);
-      var ctop = new T.Mesh(new T.BoxGeometry(3.5, 0.05, 1.0), std(0xbfc6d6, { metalness: 0.8, roughness: 0.25 })); ctop.position.set(X[3], 0.97, 0); js.add(ctop);
+      var counter = new T.Mesh(new T.BoxGeometry(3.4, 0.95, 0.9), std(0xb4bac6, { map: BRUSHED, metalness: 0.7, roughness: 0.4, envMapIntensity: 1.2 })); counter.position.set(X[3], 0.475, 0); js.add(counter);
+      var ctop = new T.Mesh(new T.BoxGeometry(3.5, 0.05, 1.0), std(0xd7dce6, { map: BRUSHED, metalness: 0.95, roughness: 0.22, envMapIntensity: 1.4 })); ctop.position.set(X[3], 0.97, 0); js.add(ctop);
       var sh4 = blob(2.3, 0.8); sh4.position.set(X[3], 0.01, 0); js.add(sh4);
       var post = new T.Mesh(new T.CylinderGeometry(0.03, 0.03, 0.9, 10), std(0x22262f, { metalness: 0.7, roughness: 0.3 })); post.position.set(X[3] + 0.6, 1.4, -0.3); js.add(post);
       var bezel = new T.Mesh(new T.BoxGeometry(1.7, 1.0, 0.05), std(0x0b0e17, { metalness: 0.5, roughness: 0.3 })); bezel.position.set(X[3] + 0.6, 2.25, -0.3); bezel.rotation.x = -0.08; js.add(bezel);
       var kscr = new T.Mesh(new T.PlaneGeometry(1.62, 0.92), basic({ map: kitchenTex(), toneMapped: false })); kscr.position.set(X[3] + 0.6, 2.25, -0.27); kscr.rotation.x = -0.08; js.add(kscr);
       var hl = new T.Mesh(new T.PlaneGeometry(1.6, 0.24), basic({ color: C.accent, transparent: true, opacity: 0.0, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false }));
       hl.position.set(X[3] + 0.6, 2.25 + 0.92 * (0.5 - 99 / 300), -0.26); hl.rotation.x = -0.08; js.add(hl); J.hl = hl;
-      var bell = new T.Mesh(new T.SphereGeometry(0.13, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), std(0xe6cf92, { metalness: 0.4, roughness: 0.25, emissive: 0x2a2210 })); bell.position.set(X[3] - 1.1, 1.0, 0.15); js.add(bell); J.bell = bell;
+      var bell = new T.Mesh(new T.SphereGeometry(0.13, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), std(0xe8d090, { metalness: 1, roughness: 0.15, envMapIntensity: 1.5 })); bell.position.set(X[3] - 1.1, 1.0, 0.15); js.add(bell); J.bell = bell;
       var kp = plate("pasta"); kp.position.set(X[3] - 0.5, 0.995, 0.15); js.add(kp);
       var kp2 = plate("salad"); kp2.position.set(X[3] - 0.05, 0.995, 0.25); js.add(kp2);
       var kg = wineGlass(0x7a1f2b); kg.position.set(X[3] - 0.75, 0.995, -0.2); js.add(kg);
@@ -431,6 +510,7 @@
       J.ring.rotation.set(Math.PI / 2 + Math.sin(t * 0.7) * 0.25, t * 0.4, 0); J.ring2.rotation.set(Math.PI / 2 - 0.3, -t * 0.25, Math.sin(t * 0.5) * 0.2);
       J.coins.forEach(function (c, i) { var a = t * 0.8 + i * 1.256; c.position.set(10 + Math.cos(a) * 1.25, 1.35 + Math.sin(a * 2) * 0.15, Math.sin(a) * 1.25); c.rotation.z = t * 2 + i; });
       J.hl.material.opacity = 0.1 + 0.08 * Math.sin(t * 3);
+      flicker(J.candle, t); J.candle.userData.halo.lookAt(jv.cam.position);
       J.bell.position.y = 1.0 + Math.max(0, Math.sin(t * 3)) * 0.015;
       for (var i = 0; i < J.dots.length; i++) { J.path.getPointAt((t * 0.06 + i / J.dots.length) % 1, J.dots[i].position); J.dots[i].position.y = 0.04; }
     }
