@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="nl">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Payable: gasten bestellen en betalen via een QR-code op tafel. Voor restaurants, cafés, bars, terrassen, hotels en andere horecazaken.">
+<meta name="description" content="Payable: guests order and pay with a QR code on the table. For restaurants, cafés, bars, terraces, hotels and every other hospitality business.">
 <title>Payable</title>
+<script>try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem('payable.lang');if(l&&l!=='en'&&/^(nl|fr|de)$/.test(l))document.documentElement.className+=' i18n-wait';}catch(e){}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap">
 <style>
 /* Layout: Dalfon night-blue, single dark brand look. Hero = pitch + guest phone + bar screen side by side; then flow, benefits, features, FAQ, demo. */
@@ -226,6 +227,12 @@ html.no3d .live{position:relative;right:auto;bottom:auto;width:100%}
   .j-rail{position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:-36px;flex-direction:row}
 }
 @media (prefers-reduced-motion:reduce){.live .order,.j-step{transition:none}}
+.i18n-wait body{visibility:hidden}
+.lang{position:relative;display:inline-flex;align-items:center}
+.lang select{-webkit-appearance:none;appearance:none;font:inherit;font-size:.85rem;font-weight:600;letter-spacing:.06em;color:var(--text);background:var(--panel);border:1px solid var(--line-strong);border-radius:10px;padding:.5rem 1.9rem .5rem .75rem;cursor:pointer;background-image:linear-gradient(45deg,transparent 50%,var(--accent) 50%),linear-gradient(135deg,var(--accent) 50%,transparent 50%);background-position:calc(100% - 15px) 52%,calc(100% - 10px) 52%;background-size:5px 5px;background-repeat:no-repeat}
+.lang select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.top .wrap>.lang{margin-left:auto}
 </style>
 </head>
 <body>
@@ -233,17 +240,18 @@ html.no3d .live{position:relative;right:auto;bottom:auto;width:100%}
 <header class="top">
   <div class="wrap">
     <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span>Payable</span></div>
-    <nav aria-label="Pagina"><a href="#hoe">Hoe het werkt</a><a href="#voordelen">Voordelen</a><a href="#functies">Functies</a><a href="#vragen">Vragen</a></nav>
-    <a class="btn top-cta" href="#contact">Demo aanvragen</a>
-    <button class="menu-btn" id="menuBtn" type="button" aria-label="Menu openen" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
+    <nav aria-label="Page" data-i18n-aria="aria_nav"><a href="#hoe" data-i18n="nav_how">How it works</a><a href="#voordelen" data-i18n="nav_benefits">Benefits</a><a href="#functies" data-i18n="nav_features">Features</a><a href="#vragen" data-i18n="nav_faq">FAQ</a></nav>
+    <label class="lang" for="langSel"><span class="sr" data-i18n="lang_label_t">Language</span><select id="langSel" aria-label="Language"><option value="en">EN</option><option value="nl">NL</option><option value="fr">FR</option><option value="de">DE</option></select></label>
+    <a class="btn top-cta" href="#contact" data-i18n="cta_demo">Request a demo</a>
+    <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
   </div>
   <div class="menu" id="menu" hidden>
     <div class="wrap">
-      <a href="#hoe"><span class="mi">01</span>Hoe het werkt</a>
-      <a href="#voordelen"><span class="mi">02</span>Voordelen</a>
-      <a href="#functies"><span class="mi">03</span>Functies</a>
-      <a href="#vragen"><span class="mi">04</span>Vragen</a>
-      <a class="btn" href="#contact">Demo aanvragen</a>
+      <a href="#hoe"><span class="mi">01</span data-i18n="nav_how">How it works</a>
+      <a href="#voordelen"><span class="mi">02</span data-i18n="nav_benefits">Benefits</a>
+      <a href="#functies"><span class="mi">03</span data-i18n="nav_features">Features</a>
+      <a href="#vragen"><span class="mi">04</span data-i18n="nav_faq">FAQ</a>
+      <a class="btn" href="#contact" data-i18n="cta_demo">Request a demo</a>
     </div>
   </div>
 </header>
@@ -251,16 +259,16 @@ html.no3d .live{position:relative;right:auto;bottom:auto;width:100%}
 <div class="hero">
   <div class="wrap">
     <div class="txt">
-      <span class="eyebrow">Payable · QR-bestellen voor horeca</span>
-      <h1>Uw gasten bestellen. <span class="hl">Uw team serveert.</span></h1>
-      <p class="lead">Een QR-code op elke tafel. Gasten bestellen en betalen op hun eigen telefoon, en de bestelling verschijnt meteen op het scherm van uw team, met tafelnummer en al.</p>
-      <div class="ctas"><a class="btn" href="#contact">Plan een gratis demo</a><a class="btn ghost" href="#hoe">Zo werkt het</a></div>
-      <div class="trust"><span>Geen app nodig</span><span>Online of contant</span><span>Betalen via Mollie</span></div>
+      <span class="eyebrow" data-i18n="hero_eyebrow">Payable · QR ordering for hospitality</span>
+      <h1 data-i18n="hero_h1">Your guests order. <span class="hl">Your team serves.</span></h1>
+      <p class="lead" data-i18n="hero_lead">A QR code on every table. Guests order and pay on their own phone, and the order appears instantly on your team's screen, table number included.</p>
+      <div class="ctas"><a class="btn" href="#contact" data-i18n="hero_cta">Book a free demo</a><a class="btn ghost" href="#hoe" data-i18n="hero_how">How it works</a></div>
+      <div class="trust"><span data-i18n="trust_app">No app needed</span><span data-i18n="trust_pay">Online or cash</span><span data-i18n="trust_mollie">Payments via Mollie</span></div>
     </div>
-    <div class="stage" aria-label="Een gast scant de QR-code op tafel, het menu verschijnt en de bestelling komt live binnen bij uw team">
+    <div class="stage" aria-label="A guest scans the QR code on the table, the menu appears and the order arrives live with your team" data-i18n-aria="aria_stage">
       <div class="hero3d" id="hero3d"></div>
       <div class="live" aria-hidden="true">
-        <div class="bar-h"><b>Live bestellingen</b><span class="new"><i class="ldot"></i>Live</span></div>
+        <div class="bar-h"><b data-i18n="live_title">Live orders</b><span class="new"><i class="ldot"></i>Live</span></div>
         <div class="rows" id="liveRows"></div>
       </div>
     </div>
@@ -270,13 +278,13 @@ html.no3d .live{position:relative;right:auto;bottom:auto;width:100%}
 <section id="hoe" class="journey">
   <div class="journey-sticky">
     <div class="j-canvas" id="journey3d"></div>
-    <div class="wrap j-head"><div class="sec-head"><span class="eyebrow">Zo werkt het</span><h2>Van tafel tot bediening in vier stappen</h2></div></div>
+    <div class="wrap j-head"><div class="sec-head"><span class="eyebrow" data-i18n="hero_how">How it works</span><h2 data-i18n="how_h2">From table to service in four steps</h2></div></div>
     <div class="wrap j-bottom">
       <ol class="j-steps" id="jSteps">
-        <li class="j-step active"><span class="fnum">1</span><div><h3>Scan</h3><p>De gast scant de QR-code op tafel. De menukaart opent in de browser, zonder app. Het tafelnummer gaat automatisch mee.</p></div></li>
-        <li class="j-step"><span class="fnum">2</span><div><h3>Bestel</h3><p>De gast kiest van uw menukaart, met opties zoals een andere maat of iets extra. Wat op is, staat er niet tussen.</p></div></li>
-        <li class="j-step"><span class="fnum">3</span><div><h3>Betaal</h3><p>Direct online via Mollie, of contant aan de kassa. U kiest wat bij uw zaak past.</p></div></li>
-        <li class="j-step"><span class="fnum">4</span><div><h3>Uw team krijgt de bestelling</h3><p>Een geluidsmelding, en de bestelling staat live op het scherm. De gast ziet op zijn telefoon wanneer het klaar is.</p></div></li>
+        <li class="j-step active"><span class="fnum">1</span><div><h3 data-i18n="s1_h">Scan</h3><p data-i18n="s1_p">The guest scans the QR code on the table. The menu opens in the browser, no app needed. The table number comes along automatically.</p></div></li>
+        <li class="j-step"><span class="fnum">2</span><div><h3 data-i18n="s2_h">Order</h3><p data-i18n="s2_p">The guest picks from your menu, with options like a different size or something extra. Anything sold out simply isn't shown.</p></div></li>
+        <li class="j-step"><span class="fnum">3</span><div><h3 data-i18n="s3_h">Pay</h3><p data-i18n="s3_p">Straight online via Mollie, or cash at the till. You choose what suits your business.</p></div></li>
+        <li class="j-step"><span class="fnum">4</span><div><h3 data-i18n="s4_h">Your team gets the order</h3><p data-i18n="s4_p">A sound alert, and the order is live on screen. The guest sees on their phone when it's ready.</p></div></li>
       </ol>
       <div class="j-rail" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
     </div>
@@ -285,44 +293,44 @@ html.no3d .live{position:relative;right:auto;bottom:auto;width:100%}
 
 <section class="alt" id="voordelen">
   <div class="wrap">
-    <div class="sec-head"><span class="eyebrow">Wat het u oplevert</span><h2>Minder lopen. Meer bedienen.</h2><p>Uw personeel staat waar het het meeste oplevert: in de keuken, achter de bar en bij de gast, niet met een notitieblok tussen de tafels.</p></div>
+    <div class="sec-head"><span class="eyebrow" data-i18n="ben_eyebrow">What you gain</span><h2 data-i18n="ben_h2">Less running. More serving.</h2><p data-i18n="ben_p">Your staff are where they add the most value: in the kitchen, behind the bar and with the guest, not walking between tables with a notepad.</p></div>
     <div class="benefits">
-      <div class="benefit"><h3>Sneller bestellen</h3><p>Gasten wachten niet tot iemand langskomt. Ze bestellen zodra ze iets willen, ook een tweede ronde of nog een dessert.</p></div>
-      <div class="benefit"><h3>Minder loopwerk aan tafel</h3><p>Geen bestellingen opnemen, geen pinautomaat rondbrengen. Die tijd gaat naar bereiden en gastvrijheid.</p></div>
-      <div class="benefit"><h3>Geen rij bij het afrekenen</h3><p>Wie online betaalt, is al klaar. Aan het eind van de avond wacht niemand op de rekening.</p></div>
-      <div class="benefit"><h3>Meer kansen op omzet</h3><p>Bestellen is altijd één scan weg. Nog een drankje, bijgerecht of dessert erbij kost de gast geen moeite meer.</p></div>
-      <div class="benefit"><h3>Minder fouten</h3><p>De gast kiest zelf, dus de bestelling komt precies zo binnen als bedoeld, aan de juiste tafel.</p></div>
-      <div class="benefit"><h3>Overzicht voor u</h3><p>Alle bestellingen van de avond op één scherm: nieuw, in bereiding, betaald, contant of terugbetaald.</p></div>
+      <div class="benefit"><h3 data-i18n="b1_h">Faster ordering</h3><p data-i18n="b1_p">Guests don't wait for someone to come by. They order the moment they want something, including a second round or another dessert.</p></div>
+      <div class="benefit"><h3 data-i18n="b2_h">Less walking to tables</h3><p data-i18n="b2_p">No taking orders, no carrying the card terminal around. That time goes into preparing and hospitality.</p></div>
+      <div class="benefit"><h3 data-i18n="b3_h">No queue to pay</h3><p data-i18n="b3_p">Guests who pay online are already done. At the end of the evening, nobody waits for the bill.</p></div>
+      <div class="benefit"><h3 data-i18n="b4_h">More chances to sell</h3><p data-i18n="b4_p">Ordering is always one scan away. Adding another drink, side or dessert takes the guest no effort at all.</p></div>
+      <div class="benefit"><h3 data-i18n="b5_h">Fewer mistakes</h3><p data-i18n="b5_p">The guest chooses for themselves, so the order arrives exactly as intended, at the right table.</p></div>
+      <div class="benefit"><h3 data-i18n="b6_h">A clear overview</h3><p data-i18n="b6_p">Every order of the evening on one screen: new, in preparation, paid, cash or refunded.</p></div>
     </div>
   </div>
 </section>
 
 <section id="functies">
   <div class="wrap">
-    <div class="sec-head"><span class="eyebrow">Wat erin zit</span><h2>Alles wat uw team nodig heeft</h2></div>
+    <div class="sec-head"><span class="eyebrow" data-i18n="feat_eyebrow">What's included</span><h2 data-i18n="feat_h2">Everything your team needs</h2></div>
     <div class="features">
-      <div class="feat"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg></span><div><h3>Eigen QR-code per tafel</h3><p>Elke tafel krijgt een unieke code, zodat u altijd weet waar een bestelling heen moet.</p></div></div>
-      <div class="feat"><span class="ic"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg></span><div><h3>Online of contant betalen</h3><p>Online betalingen lopen via Mollie en worden door de server zelf gecontroleerd. Contant registreert uw personeel aan de kassa.</p></div></div>
-      <div class="feat"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><div><h3>Live personeelsscherm</h3><p>Bestellingen accepteren, bereiden, weigeren of annuleren. Met een geluidsmelding bij elke nieuwe bestelling, ook op iPhone en iPad.</p></div></div>
-      <div class="feat"><span class="ic"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></span><div><h3>Live status voor de gast</h3><p>De gast ziet op zijn telefoon wanneer de bestelling ontvangen is en wanneer hij klaar is.</p></div></div>
-      <div class="feat"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><div><h3>Menukaart zelf beheren</h3><p>Prijzen aanpassen, productfoto's toevoegen en producten met één knop op uitverkocht zetten.</p></div></div>
-      <div class="feat"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6M17 11l2 2 4-4"/></svg></span><div><h3>Rollen en rechten</h3><p>Eigenaar, manager en personeel hebben elk een eigen login. Alleen eigenaar en manager mogen terugbetalen of instellingen wijzigen.</p></div></div>
-      <div class="feat"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></span><div><h3>Terugbetalen met één klik</h3><p>Een online betaalde bestelling betaalt u direct vanuit het personeelsscherm terug.</p></div></div>
-      <div class="feat"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><div><h3>Leeftijdscheck</h3><p>Gasten bevestigen dat ze 18 jaar of ouder zijn voordat ze alcohol bestellen.</p></div></div>
+      <div class="feat"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg></span><div><h3 data-i18n="f1_h">A QR code for every table</h3><p data-i18n="f1_p">Each table gets a unique code, so you always know where an order needs to go.</p></div></div>
+      <div class="feat"><span class="ic"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg></span><div><h3 data-i18n="f2_h">Online or cash payments</h3><p data-i18n="f2_p">Online payments run through Mollie and are verified by the server itself. Your staff record cash payments at the till.</p></div></div>
+      <div class="feat"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><div><h3 data-i18n="f3_h">Live staff screen</h3><p data-i18n="f3_p">Accept, prepare, decline or cancel orders. With a sound alert for every new order, on iPhone and iPad too.</p></div></div>
+      <div class="feat"><span class="ic"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></span><div><h3 data-i18n="f4_h">Live status for the guest</h3><p data-i18n="f4_p">The guest sees on their phone when the order has been received and when it's ready.</p></div></div>
+      <div class="feat"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><div><h3 data-i18n="f5_h">Manage your own menu</h3><p data-i18n="f5_p">Change prices, add product photos and mark items as sold out with one tap.</p></div></div>
+      <div class="feat"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6M17 11l2 2 4-4"/></svg></span><div><h3 data-i18n="f6_h">Roles and permissions</h3><p data-i18n="f6_p">Owner, manager and staff each have their own login. Only the owner and manager can issue refunds or change settings.</p></div></div>
+      <div class="feat"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></span><div><h3 data-i18n="f7_h">One-click refunds</h3><p data-i18n="f7_p">Refund an order paid online straight from the staff screen.</p></div></div>
+      <div class="feat"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><div><h3 data-i18n="f8_h">Age check</h3><p data-i18n="f8_p">Guests confirm they are 18 or older before ordering alcohol.</p></div></div>
     </div>
   </div>
 </section>
 
 <section class="alt" id="vragen">
   <div class="wrap">
-    <div class="sec-head"><span class="eyebrow">Veelgestelde vragen</span><h2>Goed om te weten</h2></div>
+    <div class="sec-head"><span class="eyebrow" data-i18n="faq_eyebrow">Frequently asked questions</span><h2 data-i18n="faq_h2">Good to know</h2></div>
     <div class="faq">
-      <details><summary>Moeten mijn gasten een app downloaden?</summary><p>Nee. De QR-code opent de menukaart in de gewone browser van de telefoon.</p></details>
-      <details><summary>Hoe komt het geld bij mij terecht?</summary><p>Online betalingen lopen via Mollie, een Nederlandse betaalprovider. U koppelt uw eigen Mollie-account en Mollie keert het geld aan u uit. Contante betalingen ontvangt u gewoon aan de kassa.</p></details>
-      <details><summary>Kan ik nog steeds contant laten betalen?</summary><p>Ja. De gast kiest voor contant, uw personeel ziet dat op het scherm en registreert de betaling aan de kassa.</p></details>
-      <details><summary>Wat heb ik nodig om te beginnen?</summary><p>Een telefoon, tablet of computer met internet voor het personeelsscherm, en geprinte QR-codes voor uw tafels. Wij zetten uw menukaart en tafels voor u klaar.</p></details>
-      <details><summary>Wat als een product op is?</summary><p>Zet het op het personeelsscherm op uitverkocht. Gasten kunnen het dan niet meer bestellen.</p></details>
-      <details><summary>Kan ik een bestelling terugbetalen?</summary><p>Ja. Eigenaar en manager betalen een online betaalde bestelling direct vanuit het personeelsscherm terug.</p></details>
+      <details><summary data-i18n="q1">Do my guests need to download an app?</summary><p data-i18n="a1">No. The QR code opens the menu in the phone's normal browser.</p></details>
+      <details><summary data-i18n="q2">How does the money reach me?</summary><p data-i18n="a2">Online payments run through Mollie, a Dutch payment provider. You connect your own Mollie account and Mollie pays the money out to you. Cash payments you simply receive at the till.</p></details>
+      <details><summary data-i18n="q3">Can guests still pay cash?</summary><p data-i18n="a3">Yes. The guest chooses cash, your staff see it on screen and record the payment at the till.</p></details>
+      <details><summary data-i18n="q4">What do I need to get started?</summary><p data-i18n="a4">A phone, tablet or computer with internet for the staff screen, and printed QR codes for your tables. We set up your menu and tables for you.</p></details>
+      <details><summary data-i18n="q5">What if something sells out?</summary><p data-i18n="a5">Mark it as sold out on the staff screen. Guests can then no longer order it.</p></details>
+      <details><summary data-i18n="q6">Can I refund an order?</summary><p data-i18n="a6">Yes. The owner and manager can refund an order paid online straight from the staff screen.</p></details>
     </div>
   </div>
 </section>
@@ -331,31 +339,32 @@ html.no3d .live{position:relative;right:auto;bottom:auto;width:100%}
   <div class="wrap">
     <div class="cta">
       <div style="display:flex;flex-direction:column;gap:1rem">
-        <span class="eyebrow">Demo aanvragen</span>
-        <h2>Zie het werken aan uw eigen tafel</h2>
-        <p class="lead">Laat uw gegevens achter. We nemen contact op en laten in een kwartier zien hoe een bestelling van tafel naar uw team gaat, met uw eigen telefoon.</p>
+        <span class="eyebrow" data-i18n="cta_demo">Request a demo</span>
+        <h2 data-i18n="demo_h2">See it work at your own table</h2>
+        <p class="lead" data-i18n="demo_lead">Leave your details. We'll get in touch and show you in fifteen minutes how an order travels from table to team, using your own phone.</p>
       </div>
       <form class="cform" id="cform" novalidate>
-        <label for="f-name">Uw naam<input id="f-name" name="name" type="text" autocomplete="name" required maxlength="100"></label>
-        <label for="f-biz">Naam van uw zaak<input id="f-biz" name="business" type="text" autocomplete="organization" required maxlength="120"></label>
-        <label for="f-email">E-mail<input id="f-email" name="email" type="email" autocomplete="email" required maxlength="200"></label>
-        <label for="f-phone">Telefoon <span class="opt">(optioneel)</span><input id="f-phone" name="phone" type="tel" autocomplete="tel" maxlength="40"></label>
-        <label for="f-site" class="wide">Website van uw zaak <span class="opt">(optioneel)</span><input id="f-site" name="site" type="text" inputmode="url" autocomplete="url" maxlength="200" placeholder="bijv. www.uwzaak.nl"></label>
-        <label for="f-msg" class="wide">Bericht <span class="opt">(optioneel)</span><textarea id="f-msg" name="message" rows="3" maxlength="2000" placeholder="Bijvoorbeeld: hoeveel tafels u heeft"></textarea></label>
+        <label for="f-name"><span data-i18n="l_name">Your name</span><input id="f-name" name="name" type="text" autocomplete="name" required maxlength="100"></label>
+        <label for="f-biz"><span data-i18n="l_biz">Business name</span><input id="f-biz" name="business" type="text" autocomplete="organization" required maxlength="120"></label>
+        <label for="f-email"><span data-i18n="l_email">Email</span><input id="f-email" name="email" type="email" autocomplete="email" required maxlength="200"></label>
+        <label for="f-phone"><span><span data-i18n="l_phone">Phone</span> <span class="opt" data-i18n="opt">(optional)</span></span><input id="f-phone" name="phone" type="tel" autocomplete="tel" maxlength="40"></label>
+        <label for="f-site" class="wide"><span><span data-i18n="l_site">Your business website</span> <span class="opt" data-i18n="opt">(optional)</span></span><input id="f-site" name="site" type="text" inputmode="url" autocomplete="url" maxlength="200" placeholder="e.g. www.yourbusiness.com" data-i18n-ph="ph_site"></label>
+        <label for="f-msg" class="wide"><span><span data-i18n="l_msg">Message</span> <span class="opt" data-i18n="opt">(optional)</span></span><textarea id="f-msg" name="message" rows="3" maxlength="2000" placeholder="For example: how many tables you have" data-i18n-ph="ph_msg"></textarea></label>
         <input type="text" name="website" id="f-hp" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
-        <button class="btn wide" type="submit" id="f-send">Verstuur aanvraag</button>
+        <button class="btn wide" type="submit" id="f-send" data-i18n="send">Send request</button>
         <p class="fmsg wide" id="f-msg-out" role="status" hidden></p>
       </form>
     </div>
   </div>
 </section>
 
+<script src="js/i18n.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script src="js/payable3d.js"></script>
 <script>
 (function(){
   var b=document.getElementById('menuBtn'),m=document.getElementById('menu');
-  function set(o){m.hidden=!o;b.setAttribute('aria-expanded',o?'true':'false');b.setAttribute('aria-label',o?'Menu sluiten':'Menu openen');}
+  function set(o){m.hidden=!o;b.setAttribute('aria-expanded',o?'true':'false');b.setAttribute('aria-label',PI18N.t(o?'menu_close':'menu_open'));}
   b.addEventListener('click',function(){set(m.hidden);});
   m.addEventListener('click',function(e){if(e.target.closest('a'))set(false);});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){set(false);b.focus();}});
@@ -366,14 +375,14 @@ html.no3d .live{position:relative;right:auto;bottom:auto;width:100%}
   function say(t,k){out.textContent=t;out.className='fmsg wide '+k;out.hidden=false;}
   f.addEventListener('submit',function(e){
     e.preventDefault();
-    var d={name:f.name.value.trim(),business:f.business.value.trim(),email:f.email.value.trim(),phone:f.phone.value.trim(),site:f.site.value.trim(),message:f.message.value.trim(),website:f.website.value};
-    if(!d.name||!d.business){say('Vul uw naam en de naam van uw zaak in.','err');return;}
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)){say('Vul een geldig e-mailadres in, zodat we u kunnen bereiken.','err');return;}
-    btn.disabled=true;btn.textContent='Versturen…';
+    var d={name:f.name.value.trim(),business:f.business.value.trim(),email:f.email.value.trim(),phone:f.phone.value.trim(),site:f.site.value.trim(),lang:PI18N.lang,message:f.message.value.trim(),website:f.website.value};
+    if(!d.name||!d.business){say(PI18N.t('err_name'),'err');return;}
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)){say(PI18N.t('err_email'),'err');return;}
+    btn.disabled=true;btn.textContent=PI18N.t('sending');
     fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)})
-      .then(function(r){if(!r.ok)throw new Error();f.reset();say('Bedankt! Uw aanvraag is verstuurd. We nemen snel contact met u op.','ok');})
-      .catch(function(){say('Versturen lukte niet. Probeer het over een paar minuten opnieuw.','err');})
-      .then(function(){btn.disabled=false;btn.textContent='Verstuur aanvraag';});
+      .then(function(r){if(!r.ok)throw new Error();f.reset();say(PI18N.t('ok'),'ok');})
+      .catch(function(){say(PI18N.t('fail'),'err');})
+      .then(function(){btn.disabled=false;btn.textContent=PI18N.t('send');});
   });
 })();
 </script>
@@ -381,7 +390,7 @@ html.no3d .live{position:relative;right:auto;bottom:auto;width:100%}
 <footer>
   <div class="wrap">
     <span>Payable</span>
-    <span class="dalfon">Gemaakt door <b>DALFON</b> Digital Technologies</span>
+    <span class="dalfon"><span data-i18n="made_by">Made by</span> <b>DALFON</b> Digital Technologies</span>
   </div>
 </footer>
 </body>

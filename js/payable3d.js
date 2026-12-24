@@ -9,8 +9,8 @@
   var small = Math.min(screen.width, screen.height) < 700;
 
   /* ---------------- live bestellingen (DOM, alleen transform/opacity) ---------------- */
-  var ITEMS = ["2× Gin-tonic", "1× Pasta carbonara", "3× Cappuccino", "2× Burger, 1× Friet", "1× Fles rosé", "4× Pils",
-    "2× Salade geitenkaas", "1× Tiramisu, 2× Koffie", "2× Espresso martini", "1× Club sandwich", "3× Verse jus", "2× Bitterballen"];
+  var I = window.PI18N || { t: function (k) { return k; }, items: function () { return ["2× Gin & tonic"]; }, onChange: function () {} };
+  var tr = function (k) { return I.t(k); };
   var rowsEl = document.getElementById("liveRows");
   var ROW = 58, GAP = 8, MAX = 3, seed = 7;
   function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
@@ -20,9 +20,9 @@
     var el = document.createElement("div");
     var cash = rnd() < 0.25;
     el.className = "order" + (fresh ? " fresh" : "");
-    el.innerHTML = '<span class="tbl">' + (1 + Math.floor(rnd() * 24)) + '</span><span>' + pick(ITEMS) +
-      '<small>' + (fresh ? "zojuist" : (2 + Math.floor(rnd() * 8)) + " min geleden") + '</small></span><span class="pill ' +
-      (fresh ? "nieuw" : cash ? "cash" : "paid") + '">' + (fresh ? "Nieuw" : cash ? "Contant" : "Betaald") + "</span>";
+    el.innerHTML = '<span class="tbl">' + (1 + Math.floor(rnd() * 24)) + '</span><span>' + pick(I.items()) +
+      '<small>' + (fresh ? tr("t_now") : tr("t_minpre") + (2 + Math.floor(rnd() * 8)) + " " + tr("t_minago")) + '</small></span><span class="pill ' +
+      (fresh ? "nieuw" : cash ? "cash" : "paid") + '">' + (fresh ? tr("t_new") : cash ? tr("t_cash") : tr("t_paid")) + "</span>";
     el.dataset.final = cash ? "cash" : "paid";
     return el;
   }
@@ -32,10 +32,12 @@
       r.style.opacity = i < MAX ? "1" : "0";
     });
   }
-  if (rowsEl) {
+  function fillRows() {
+    rows.forEach(function (r) { r.remove(); }); rows = [];
     for (var i = 0; i < MAX; i++) { var r0 = makeRow(false); rowsEl.appendChild(r0); rows.push(r0); }
     layout();
   }
+  if (rowsEl) { fillRows(); I.onChange(fillRows); }
   var liveTimer = 0, liveVisible = true;
   function addOrder() {
     var el = makeRow(true);
@@ -47,7 +49,7 @@
     requestAnimationFrame(function () { requestAnimationFrame(layout); });
     setTimeout(function () {
       var pill = el.querySelector(".pill"), fin = el.dataset.final;
-      pill.className = "pill " + fin; pill.textContent = fin === "cash" ? "Contant" : "Betaald";
+      pill.className = "pill " + fin; pill.textContent = fin === "cash" ? tr("t_cash") : tr("t_paid");
     }, 1400);
     while (rows.length > MAX + 1) { var old = rows.pop(); old.remove(); }
   }
@@ -143,7 +145,7 @@
         sd = (sd * 16807) % 2147483647; if (sd % 100 < 46) g.fillRect(ox + x * s, oy + y * s, s + 0.4, s + 0.4);
       }
       finder(0, 0); finder(n - 7, 0); finder(0, n - 7);
-      g.fillStyle = "#131826"; g.font = "700 19px " + FONT; g.textAlign = "center"; g.fillText("Scan & bestel", w / 2, h - 20);
+      g.fillStyle = "#131826"; g.font = "700 19px " + FONT; g.textAlign = "center"; g.fillText(tr("t_scan"), w / 2, h - 20);
     });
   }
   function screenTex(kind) {
@@ -155,25 +157,25 @@
         g.strokeStyle = "#a9b4ff"; g.lineWidth = 6; var a = 60, b = 150, L = 34;
         [[a, b, 1, 1], [w - a, b, -1, 1], [a, b + 140, 1, -1], [w - a, b + 140, -1, -1]].forEach(function (k) {
           g.beginPath(); g.moveTo(k[0], k[1] + L * k[3]); g.lineTo(k[0], k[1]); g.lineTo(k[0] + L * k[2], k[1]); g.stroke(); });
-        g.fillStyle = "#e9ecf4"; g.font = "600 22px " + FONT; g.textAlign = "center"; g.fillText("Richt op de QR-code", w / 2, 360);
-        g.fillStyle = "#8e97ae"; g.font = "16px " + FONT; g.fillText("Tafel wordt herkend", w / 2, 390);
+        g.fillStyle = "#e9ecf4"; g.font = "600 22px " + FONT; g.textAlign = "center"; g.fillText(tr("t_aim"), w / 2, 360);
+        g.fillStyle = "#8e97ae"; g.font = "16px " + FONT; g.fillText(tr("t_table_found"), w / 2, 390);
       } else if (kind === "menu") {
-        g.fillStyle = "#a9b4ff"; g.font = "700 15px " + FONT; g.fillText("TAFEL 7", 22, 46);
-        g.fillStyle = "#e9ecf4"; g.font = "700 30px " + FONT; g.fillText("Menukaart", 22, 86);
-        var it = [["Gin-tonic", "×2"], ["Pasta carbonara", "×1"], ["Tiramisu", "×1"], ["Cappuccino", ""]];
+        g.fillStyle = "#a9b4ff"; g.font = "700 15px " + FONT; g.fillText(tr("t_table7"), 22, 46);
+        g.fillStyle = "#e9ecf4"; g.font = "700 30px " + FONT; g.fillText(tr("t_menu"), 22, 86);
+        var it = [[tr("gin"), "×2"], ["Pasta carbonara", "×1"], ["Tiramisu", "×1"], ["Cappuccino", ""]];
         it.forEach(function (r, i) {
           var y = 112 + i * 70; g.fillStyle = "#222b40"; rrect(g, 18, y, w - 36, 58, 12); g.fill();
           g.fillStyle = "#e9ecf4"; g.font = "600 19px " + FONT; g.fillText(r[0], 34, y + 36);
           if (r[1]) { g.fillStyle = "#a9b4ff"; rrect(g, w - 72, y + 17, 40, 24, 12); g.fill(); g.fillStyle = "#141a33"; g.font = "700 14px " + FONT; g.fillText(r[1], w - 62, y + 34); }
         });
         g.fillStyle = "#a9b4ff"; rrect(g, 18, h - 96, w - 36, 60, 14); g.fill();
-        g.fillStyle = "#141a33"; g.font = "700 20px " + FONT; g.textAlign = "center"; g.fillText("Bestellen en betalen", w / 2, h - 58);
+        g.fillStyle = "#141a33"; g.font = "700 20px " + FONT; g.textAlign = "center"; g.fillText(tr("t_order_pay"), w / 2, h - 58);
       } else if (kind === "paid") {
         g.fillStyle = "rgba(94,211,160,.16)"; g.beginPath(); g.arc(w / 2, 200, 74, 0, 7); g.fill();
         g.strokeStyle = "#5ed3a0"; g.lineWidth = 12; g.lineCap = "round"; g.beginPath(); g.moveTo(w / 2 - 32, 202); g.lineTo(w / 2 - 6, 228); g.lineTo(w / 2 + 36, 176); g.stroke();
-        g.textAlign = "center"; g.fillStyle = "#e9ecf4"; g.font = "700 28px " + FONT; g.fillText("Betaald", w / 2, 330);
-        g.fillStyle = "#8e97ae"; g.font = "17px " + FONT; g.fillText("Via Mollie · Tafel 7", w / 2, 362);
-        g.fillStyle = "#222b40"; rrect(g, 30, 410, w - 60, 54, 12); g.fill(); g.fillStyle = "#5ed3a0"; g.font = "600 17px " + FONT; g.fillText("Wordt bereid…", w / 2, 444);
+        g.textAlign = "center"; g.fillStyle = "#e9ecf4"; g.font = "700 28px " + FONT; g.fillText(tr("t_paid"), w / 2, 330);
+        g.fillStyle = "#8e97ae"; g.font = "17px " + FONT; g.fillText(tr("t_via"), w / 2, 362);
+        g.fillStyle = "#222b40"; rrect(g, 30, 410, w - 60, 54, 12); g.fill(); g.fillStyle = "#5ed3a0"; g.font = "600 17px " + FONT; g.fillText(tr("t_preparing"), w / 2, 444);
       }
     });
   }
@@ -190,14 +192,14 @@
   function kitchenTex() {
     return canvasTex(512, 300, function (g, w, h) {
       g.fillStyle = "#131826"; g.fillRect(0, 0, w, h);
-      g.fillStyle = "#e9ecf4"; g.font = "700 26px " + FONT; g.fillText("Bestellingen", 24, 44);
+      g.fillStyle = "#e9ecf4"; g.font = "700 26px " + FONT; g.fillText(tr("t_orders"), 24, 44);
       g.fillStyle = "#a9b4ff"; g.font = "700 15px " + FONT; g.fillText("● LIVE", w - 90, 42);
-      [["7", "2× Gin-tonic, 1× Pasta, 1× Tiramisu", "Betaald", "#5ed3a0", 1], ["3", "4× Pils", "Contant", "#e9b866", 0], ["12", "2× Burger, 1× Friet", "Betaald", "#5ed3a0", 0]].forEach(function (r, i) {
+      [["7", tr("k_row1"), tr("t_paid"), "#5ed3a0", 1], ["3", tr("k_row2"), tr("t_cash"), "#e9b866", 0], ["12", tr("k_row3"), tr("t_paid"), "#5ed3a0", 0]].forEach(function (r, i) {
         var y = 68 + i * 74; g.fillStyle = "#222b40"; rrect(g, 18, y, w - 36, 62, 12); g.fill();
         if (r[4]) { g.strokeStyle = "#a9b4ff"; g.lineWidth = 3; rrect(g, 18, y, w - 36, 62, 12); g.stroke(); }
         g.fillStyle = "#e9ecf4"; g.font = "700 28px " + FONT; g.fillText(r[0], 36, y + 41);
         g.font = "18px " + FONT; g.fillText(r[1], 86, y + 38);
-        g.fillStyle = r[3]; g.font = "700 15px " + FONT; g.fillText(r[2], w - 110, y + 38);
+        g.fillStyle = r[3]; g.font = "700 15px " + FONT; g.textAlign = "right"; g.fillText(r[2], w - 34, y + 38); g.textAlign = "left";
       });
     });
   }
@@ -348,6 +350,7 @@
     return v;
   }
 
+  function CARDS() { return [[tr("gin"), tr("t_pcs2")], ["Pasta carbonara", tr("t_pcs1")], ["Tiramisu", tr("t_pcs1")]]; }
   function init() {
     SHADOW = shadowTex(); SHADOW_GLOW = glowTex(); WOOD = woodTex(); WOOD.wrapS = WOOD.wrapT = T.RepeatWrapping; BRUSHED = brushedTex(); LINEN = linenTex();
     var QR = qrTex(), SCREENS = { camera: screenTex("camera"), menu: screenTex("menu"), paid: screenTex("paid") };
@@ -369,8 +372,8 @@
       var cd = candle(s); cd.position.set(-0.35, 0.8, -0.55); s.add(cd); H.candle = cd;
       var ph = phone(SCREENS); ph.scale.setScalar(0.48); s.add(ph); H.phone = ph;
       var phShadow = blob(0.35, 0.6); s.add(phShadow); H.phShadow = phShadow;
-      H.cards = ["Gin-tonic|2 stuks", "Pasta carbonara|1 stuk", "Tiramisu|1 stuk"].map(function (t, i) {
-        var parts = t.split("|"), m = new T.Mesh(new T.PlaneGeometry(0.5, 0.153), basic({ map: cardTex(parts[0], parts[1]), transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
+      H.cards = CARDS().map(function (c, i) {
+        var m = new T.Mesh(new T.PlaneGeometry(0.5, 0.153), basic({ map: cardTex(c[0], c[1]), transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
         s.add(m); return m;
       });
       var sparkG = new T.BufferGeometry(), N = 40, sp = new Float32Array(N * 3);
@@ -431,8 +434,8 @@
       // 2 bestel: grote telefoon met menu
       var jp2 = phone(SCREENS); jp2.scale.setScalar(1); jp2.position.set(X[1], 1.35, 0); setScreen(jp2, "menu"); js.add(jp2); J.menuPhone = jp2;
       var sh2 = blob(0.9, 0.7); sh2.position.set(X[1], 0.01, 0.1); js.add(sh2);
-      J.cards = ["Gin-tonic|2 stuks", "Pasta carbonara|1 stuk", "Tiramisu|1 stuk"].map(function (t, i) {
-        var parts = t.split("|"), m = new T.Mesh(new T.PlaneGeometry(0.9, 0.276), basic({ map: cardTex(parts[0], parts[1]), transparent: true, depthWrite: false, toneMapped: false }));
+      J.cards = CARDS().map(function (c, i) {
+        var m = new T.Mesh(new T.PlaneGeometry(0.9, 0.276), basic({ map: cardTex(c[0], c[1]), transparent: true, depthWrite: false, toneMapped: false }));
         m.position.set(X[1] + 0.85, 1.75 - i * 0.38, 0.35); m.rotation.y = -0.25; js.add(m); return m;
       });
       // 3 betaal: telefoon "Betaald" met ring en munten
@@ -448,7 +451,7 @@
       var sh4 = blob(2.3, 0.8); sh4.position.set(X[3], 0.01, 0); js.add(sh4);
       var post = new T.Mesh(new T.CylinderGeometry(0.03, 0.03, 0.9, 10), std(0x22262f, { metalness: 0.7, roughness: 0.3 })); post.position.set(X[3] + 0.6, 1.4, -0.3); js.add(post);
       var bezel = new T.Mesh(new T.BoxGeometry(1.7, 1.0, 0.05), std(0x0b0e17, { metalness: 0.5, roughness: 0.3 })); bezel.position.set(X[3] + 0.6, 2.25, -0.3); bezel.rotation.x = -0.08; js.add(bezel);
-      var kscr = new T.Mesh(new T.PlaneGeometry(1.62, 0.92), basic({ map: kitchenTex(), toneMapped: false })); kscr.position.set(X[3] + 0.6, 2.25, -0.27); kscr.rotation.x = -0.08; js.add(kscr);
+      var kscr = new T.Mesh(new T.PlaneGeometry(1.62, 0.92), basic({ map: kitchenTex(), toneMapped: false })); J.kscr = kscr; kscr.position.set(X[3] + 0.6, 2.25, -0.27); kscr.rotation.x = -0.08; js.add(kscr);
       var hl = new T.Mesh(new T.PlaneGeometry(1.6, 0.24), basic({ color: C.accent, transparent: true, opacity: 0.0, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false }));
       hl.position.set(X[3] + 0.6, 2.25 + 0.92 * (0.5 - 99 / 300), -0.26); hl.rotation.x = -0.08; js.add(hl); J.hl = hl;
       var bell = new T.Mesh(new T.SphereGeometry(0.13, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), std(0xe8d090, { metalness: 1, roughness: 0.15, envMapIntensity: 1.5 })); bell.position.set(X[3] - 1.1, 1.0, 0.15); js.add(bell); J.bell = bell;
@@ -542,6 +545,22 @@
     if (hero) { heroUpdate(reduced ? 5.6 : 0.01); hero.r.render(hero.scene, hero.cam); }
     if (jv) { journeyUpdate(0, 1); jv.r.render(jv.scene, jv.cam); }
     (hero || jv).r.setAnimationLoop(frame);
+    I.onChange(function () {
+      var swap = {}, nq = qrTex();
+      ["camera", "menu", "paid"].forEach(function (k) { swap[SCREENS[k].uuid] = SCREENS[k] = screenTex(k); });
+      swap[QR.uuid] = nq; QR = nq;
+      var cards = CARDS();
+      [H.cards, J.cards].forEach(function (list) { (list || []).forEach(function (m, i) { swap[m.material.map.uuid] = cardTex(cards[i][0], cards[i][1]); }); });
+      if (J.kscr) swap[J.kscr.material.map.uuid] = kitchenTex();
+      [hero, jv].forEach(function (v) {
+        if (!v) return;
+        v.scene.traverse(function (o) {
+          var m = o.material; if (!m || !m.map || !swap[m.map.uuid]) return;
+          var old = m.map; m.map = swap[old.uuid]; m.needsUpdate = true; old.dispose && old.dispose();
+        });
+        v.dirty = true; heroStill = false; jStill = false;
+      });
+    });
     window.__payable3d = { hero: hero, journey: jv, heroUpdate: heroUpdate, journeyUpdate: journeyUpdate, J: J, stop: function () { (hero || jv).r.setAnimationLoop(null); } };
   }
 

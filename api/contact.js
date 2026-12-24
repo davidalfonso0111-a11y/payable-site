@@ -10,6 +10,31 @@
 //   SITE_URL        - (optioneel) adres van de site, voor de knop in de bevestiging
 
 const LIMITS = { name: 100, business: 120, email: 200, phone: 40, site: 200, message: 2000 };
+const LANG_NAMES = { en: "Engels", nl: "Nederlands", fr: "Frans", de: "Duits" };
+
+// Bevestiging naar de aanvrager, in de taal die op de site gekozen is.
+const CONFIRM = {
+  en: { subject: "We've received your demo request", pre: "Thank you for your request. We'll be in touch soon.", eyebrow: "Demo request received", hi: "Thank you, {name}!",
+    intro: "We've received your request for <strong>{biz}</strong>. Here's what happens next:",
+    steps: ["We'll get in touch as soon as possible.", "We'll schedule fifteen minutes at a time that suits you.", "You'll see on your own phone how an order travels from table to team."],
+    more: "Anything to add, or a time that works for you? Just reply to this email.", button: "View Payable again",
+    note: "You're receiving this email because you requested a demo on the Payable website.", tagline: "Payable · QR ordering and payment for hospitality", made: "Made by" },
+  nl: { subject: "We hebben uw demo-aanvraag ontvangen", pre: "Bedankt voor uw aanvraag. We nemen snel contact met u op.", eyebrow: "Demo-aanvraag ontvangen", hi: "Bedankt, {name}!",
+    intro: "We hebben uw aanvraag voor <strong>{biz}</strong> goed ontvangen. Zo gaat het verder:",
+    steps: ["We nemen zo snel mogelijk contact met u op.", "We plannen een kwartier, op een moment dat u uitkomt.", "U ziet met uw eigen telefoon hoe een bestelling van tafel naar uw team gaat."],
+    more: "Wilt u iets toevoegen of een moment voorstellen? Antwoord gewoon op deze mail.", button: "Bekijk Payable opnieuw",
+    note: "U ontvangt deze mail omdat u een demo heeft aangevraagd op de website van Payable.", tagline: "Payable · bestellen en betalen via QR voor horeca", made: "Gemaakt door" },
+  fr: { subject: "Nous avons bien reçu votre demande de démo", pre: "Merci pour votre demande. Nous vous contactons rapidement.", eyebrow: "Demande de démo reçue", hi: "Merci, {name} !",
+    intro: "Nous avons bien reçu votre demande pour <strong>{biz}</strong>. Voici la suite :",
+    steps: ["Nous vous contactons dès que possible.", "Nous convenons d'un quart d'heure, au moment qui vous arrange.", "Vous voyez sur votre propre téléphone comment une commande va de la table à votre équipe."],
+    more: "Vous souhaitez ajouter quelque chose ou proposer un créneau ? Répondez simplement à cet e-mail.", button: "Revoir Payable",
+    note: "Vous recevez cet e-mail car vous avez demandé une démo sur le site de Payable.", tagline: "Payable · commande et paiement par QR pour la restauration", made: "Réalisé par" },
+  de: { subject: "Wir haben Ihre Demo-Anfrage erhalten", pre: "Danke für Ihre Anfrage. Wir melden uns in Kürze.", eyebrow: "Demo-Anfrage erhalten", hi: "Danke, {name}!",
+    intro: "Wir haben Ihre Anfrage für <strong>{biz}</strong> erhalten. So geht es weiter:",
+    steps: ["Wir melden uns so schnell wie möglich.", "Wir planen eine Viertelstunde zu einem Zeitpunkt, der Ihnen passt.", "Sie sehen auf Ihrem eigenen Handy, wie eine Bestellung vom Tisch zu Ihrem Team gelangt."],
+    more: "Möchten Sie etwas ergänzen oder einen Termin vorschlagen? Antworten Sie einfach auf diese E-Mail.", button: "Payable noch einmal ansehen",
+    note: "Sie erhalten diese E-Mail, weil Sie auf der Website von Payable eine Demo angefragt haben.", tagline: "Payable · Bestellen und Bezahlen per QR für die Gastronomie", made: "Erstellt von" },
+};
 const recent = new Map(); // eenvoudige rem per IP (per serverinstantie)
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -19,8 +44,9 @@ const oneLine = (s) => s.replace(/[\r\n]+/g, " ");
 const B = { ink: "#131826", panel: "#1a2133", raised: "#222b40", line: "#2c3650", text: "#e9ecf4", muted: "#8e97ae", accent: "#a9b4ff", accentInk: "#141a33", ok: "#5ed3a0" };
 const FONT = "'Instrument Sans',-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 
-function layout({ preheader, eyebrow, title, body, footerNote }) {
-  return `<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+function layout({ preheader, eyebrow, title, body, footerNote, lang = "nl" }) {
+  const c = CONFIRM[lang] || CONFIRM.nl;
+  return `<!DOCTYPE html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><title>${esc(title)}</title></head>
 <body style="margin:0;padding:0;background:${B.ink};">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${esc(preheader)}</div>
@@ -39,7 +65,7 @@ function layout({ preheader, eyebrow, title, body, footerNote }) {
     ${body}
   </td></tr>
   <tr><td style="padding:20px 8px 0;font:13px/1.6 ${FONT};color:${B.muted};">
-    ${footerNote ? footerNote + "<br>" : ""}Payable · bestellen en betalen via QR voor horeca<br>Gemaakt door <span style="color:${B.text};font-weight:600;letter-spacing:1px;">DALFON</span> Digital Technologies
+    ${footerNote ? footerNote + "<br>" : ""}${c.tagline}<br>${c.made} <span style="color:${B.text};font-weight:600;letter-spacing:1px;">DALFON</span> Digital Technologies
   </td></tr>
 </table>
 </td></tr></table></body></html>`;
@@ -58,8 +84,9 @@ function button(href, label) {
 <a href="${esc(href)}" style="display:inline-block;padding:13px 22px;font:700 15px ${FONT};color:${B.accentInk};text-decoration:none;">${esc(label)}</a></td></tr></table>`;
 }
 
-export function buildEmails(d, siteUrl) {
-  const rows = [["Naam", d.name], ["Zaak", d.business], ["E-mail", d.email], ["Telefoon", d.phone || "-"], ["Website", d.site || "-"], ["Bericht", d.message || "-"]];
+export function buildEmails(d, siteUrl, lang = "nl") {
+  const c = CONFIRM[lang] || CONFIRM.en;
+  const rows = [["Naam", d.name], ["Zaak", d.business], ["E-mail", d.email], ["Telefoon", d.phone || "-"], ["Website", d.site || "-"], ["Bericht", d.message || "-"], ["Taal site", LANG_NAMES[lang] || lang]];
 
   const notify = {
     subject: `Nieuwe demo-aanvraag: ${oneLine(d.business)}`,
@@ -73,22 +100,24 @@ export function buildEmails(d, siteUrl) {
     text: "Nieuwe demo-aanvraag via Payable\n\n" + rows.map(([k, v]) => `${k}: ${v}`).join("\n"),
   };
 
-  const steps = [["1", "We nemen zo snel mogelijk contact met u op."], ["2", "We plannen een kwartier, op een moment dat u uitkomt."], ["3", "U ziet met uw eigen telefoon hoe een bestelling van tafel naar uw team gaat."]];
+  const first = d.name.split(" ")[0];
+  const steps = c.steps.map((t, i) => [String(i + 1), t]);
   const confirm = {
-    subject: "We hebben uw demo-aanvraag ontvangen",
+    subject: c.subject,
     html: layout({
-      preheader: "Bedankt voor uw aanvraag. We nemen snel contact met u op.",
-      eyebrow: "Demo-aanvraag ontvangen",
-      title: `Bedankt, ${d.name.split(" ")[0]}!`,
-      body: p(`We hebben uw aanvraag voor <strong>${esc(d.business)}</strong> goed ontvangen. Zo gaat het verder:`) +
+      lang,
+      preheader: c.pre,
+      eyebrow: c.eyebrow,
+      title: c.hi.replace("{name}", first),
+      body: p(c.intro.replace("{biz}", esc(d.business))) +
         `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0 20px;">${steps.map(([n, t]) =>
           `<tr><td style="width:40px;padding:6px 0;vertical-align:top;"><div style="width:28px;height:28px;border-radius:8px;background:${B.raised};color:${B.accent};font:700 14px/28px ${FONT};text-align:center;">${n}</div></td><td style="padding:9px 0;font:15px/1.5 ${FONT};color:${B.text};">${esc(t)}</td></tr>`).join("")}</table>` +
-        p(`<span style="color:${B.muted};">Wilt u iets toevoegen of een moment voorstellen? Antwoord gewoon op deze mail.</span>`) +
-        (siteUrl ? button(siteUrl, "Bekijk Payable opnieuw") : ""),
-      footerNote: "U ontvangt deze mail omdat u een demo heeft aangevraagd op de website van Payable.",
+        p(`<span style="color:${B.muted};">${esc(c.more)}</span>`) +
+        (siteUrl ? button(siteUrl + (lang !== "en" ? "/?lang=" + lang : ""), c.button) : ""),
+      footerNote: esc(c.note),
     }),
-    text: `Bedankt, ${d.name}!\n\nWe hebben uw demo-aanvraag voor ${d.business} ontvangen.\n\n` + steps.map(([n, t]) => `${n}. ${t}`).join("\n") +
-      "\n\nWilt u iets toevoegen? Antwoord gewoon op deze mail.\n\nPayable · gemaakt door Dalfon Digital Technologies",
+    text: `${c.hi.replace("{name}", d.name)}\n\n${c.intro.replace("{biz}", d.business).replace(/<[^>]+>/g, "")}\n\n` + steps.map(([n, t]) => `${n}. ${t}`).join("\n") +
+      `\n\n${c.more}\n\nPayable · ${c.made} Dalfon Digital Technologies`,
   };
   return { notify, confirm };
 }
@@ -128,7 +157,8 @@ export default async function handler(req, res) {
   recent.set(ip, hits);
 
   const siteUrl = /^https:\/\//.test(SITE_URL || "") ? SITE_URL.replace(/\/$/, "") : "";
-  const { notify, confirm } = buildEmails(d, siteUrl);
+  const lang = ["en", "nl", "fr", "de"].includes(body.lang) ? body.lang : "en";
+  const { notify, confirm } = buildEmails(d, siteUrl, lang);
   const send = (payload) => fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
